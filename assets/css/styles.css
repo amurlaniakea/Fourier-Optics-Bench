@@ -401,3 +401,26 @@ body { font-size: 16px; line-height: 1.65; }
   .complementarity-readout { align-items: flex-start; flex-direction: column; }
   .photon-bars { height: 230px; }
 }
+
+
+/* v0.7.0 — nonlinear optics, 1D photonic crystals and advanced quantum states. */
+.v07-section { border-top: 1px solid var(--line); margin-top: 20px; }
+.v07-grid .physics-module { min-width: 0; }
+.nonlinear-module { --module-accent: var(--amber); }
+.photonic-module { --module-accent: var(--blue); }
+.squeezing-module { --module-accent: var(--violet); }
+.density-module { --module-accent: var(--accent); }
+.two-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.single-control { grid-template-columns: 1fr; }
+.squeezing-visuals { grid-template-columns: minmax(170px, .75fr) minmax(0, 1.25fr); align-items: stretch; }
+.squeezing-visuals .module-visual { min-width: 0; }
+.squeezing-visuals .map-canvas { max-height: 255px; }
+.density-visual { max-width: 440px; margin-inline: auto; }
+.density-matrix-canvas { display: block; width: min(100%, 340px); height: 300px; margin: 8px auto; }
+@media (max-width: 1050px) {
+  .squeezing-visuals { grid-template-columns: 1fr; }
+}
+@media (max-width: 760px) {
+  .two-metrics { grid-template-columns: 1fr; }
+  .density-matrix-canvas { height: 280px; }
+}

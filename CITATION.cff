@@ -7,8 +7,7 @@ authors:
   - family-names: "Sordo Martínez"
     given-names: "Pedro"
     email: "amurlaniakea@gmail.com"
-version: "0.6.0"
-doi: "10.5281/zenodo.25800823"
+version: "0.7.0"
 date-released: "2026-12-30"
 license: "AGPL-3.0-or-later"
 url: "https://github.com/amurlaniakea/Fourier-Optics-Bench"
@@ -17,5 +16,6 @@ abstract: >-
   1D Fresnel propagation, 2D Fourier filtering, Airy patterns, Rayleigh resolution,
   Michelson and Fabry–Pérot interferometry, Jones polarization, off-axis digital
   holography, diffraction-grating spectroscopy, Gaussian-beam propagation,
-  first-order optical coherence, single-photon path complementarity, and single-mode
-  photon statistics.
+  first-order optical coherence, single-photon path complementarity, single-mode photon
+  statistics, second-harmonic generation, the Kerr effect, one-dimensional photonic
+  crystals, squeezed thermal states, and two-qubit density-matrix entanglement.

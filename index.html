@@ -29,6 +29,7 @@
       <a href="#interferometry" data-i18n="navInterferometry">Interferometría y polarización</a>
       <a href="#advanced-optics" data-i18n="navAdvanced">Holografía y espectroscopia</a>
       <a href="#quantum-optics" data-i18n="navQuantum">Coherencia y óptica cuántica</a>
+      <a href="#advanced-quantum" data-i18n="navAdvancedQuantum">Óptica no lineal y cuántica avanzada</a>
       <a href="https://github.com/amurlaniakea/Fourier-Optics-Bench" target="_blank" rel="noopener noreferrer" data-i18n="navRepository">Código fuente</a>
     </nav>
     <div class="top-actions">
@@ -381,6 +382,67 @@
       </div>
       <p class="reference-footnote" data-i18n="quantumScopeNote">Estos módulos ilustran modelos de estado y correlaciones de luz; no son un simulador cuántico general ni un modelo de un experimento de detección real.</p>
     </section>
+
+    <section id="advanced-quantum" class="learning-section advanced-optics-section v07-section">
+      <div class="section-heading"><div><p class="section-kicker" data-i18n="v07Kicker">13 / MATERIALES · NO LINEALIDAD · ESTADOS CUÁNTICOS</p><h2 data-i18n="v07Title">Óptica no lineal y materiales fotónicos</h2><p class="section-intro" data-i18n="v07Intro">Explora conversión de frecuencia, propagación en medios periódicos y estados cuánticos gaussianos y entrelazados.</p></div><span class="section-number">χ² · 1D-PC · ρ</span></div>
+      <div class="physics-module-grid v07-grid">
+        <article class="panel physics-module nonlinear-module">
+          <div class="panel-heading"><div><p class="panel-index">23 — χ² / χ³</p><h3 data-i18n="nlTitle">Óptica no lineal · SHG y efecto Kerr</h3></div><span class="mini-number">ω → 2ω</span></div>
+          <p class="module-description" data-i18n="nlIntro">La generación de segundo armónico depende del desajuste de fase; el efecto Kerr hace que el índice de refracción dependa de la intensidad.</p>
+          <div class="module-controls">
+            <div class="control-group"><div class="control-label"><label for="nl-length" data-i18n="nlLength">Longitud del cristal</label><output id="nl-length-value" for="nl-length">5.0 mm</output></div><input id="nl-length" type="range" min="1" max="20" step="0.5" value="5"><div class="range-hints"><span>1 mm</span><span>20 mm</span></div></div>
+            <div class="control-group"><div class="control-label"><label for="nl-mismatch" data-i18n="nlMismatch">Desajuste de fase Δk</label><output id="nl-mismatch-value" for="nl-mismatch">0.00 mm⁻¹</output></div><input id="nl-mismatch" type="range" min="-2.5" max="2.5" step="0.01" value="0"><div class="range-hints"><span>−2.5 mm⁻¹</span><span>+2.5 mm⁻¹</span></div></div>
+            <div class="control-group"><div class="control-label"><label for="nl-intensity" data-i18n="nlIntensity">Intensidad fundamental</label><output id="nl-intensity-value" for="nl-intensity">1.00 GW/cm²</output></div><input id="nl-intensity" type="range" min="0" max="10" step="0.1" value="1"><div class="range-hints"><span>0</span><span>10 GW/cm²</span></div></div>
+            <div class="control-group"><div class="control-label"><label for="nl-n2" data-i18n="nlN2">Coeficiente Kerr n₂</label><output id="nl-n2-value" for="nl-n2">1.5 × 10⁻²⁰ m²/W</output></div><input id="nl-n2" type="range" min="0" max="10" step="0.1" value="1.5"><div class="range-hints"><span>0</span><span>10 × 10⁻²⁰ m²/W</span></div></div>
+          </div>
+          <div class="physics-metrics two-metrics"><div class="physics-metric"><span data-i18n="nlPhaseMatchMetric">Respuesta de ajuste de fase</span><strong id="nl-phase-match-value">100%</strong></div><div class="physics-metric"><span data-i18n="nlRelativeMetric">Señal SHG relativa · L² sinc²</span><strong id="nl-relative-signal-value">25.00</strong></div><div class="physics-metric"><span data-i18n="nlDeltaNMetric">Cambio de índice Kerr Δn</span><strong id="nl-delta-index-value">1.50e-7</strong></div><div class="physics-metric"><span data-i18n="nlPhaseMetric">Fase no lineal acumulada</span><strong id="nl-kerr-phase-value">0.0089 rad</strong></div></div>
+          <div class="module-visual"><div class="screen-label"><span data-i18n="nlPlotTitle">RESPUESTA DE AJUSTE DE FASE SHG</span><span>sinc²(ΔkL/2)</span></div><canvas id="shg-phase-canvas" class="physics-chart" role="img" aria-label="Second harmonic phase matching response" data-i18n-aria="canvasShg"></canvas></div>
+          <p class="model-note" data-i18n="nlModelNote">SHG de onda plana y bomba no agotada: la señal es proporcional a L² sinc²(ΔkL/2), mostrada como magnitud relativa, no como eficiencia absoluta. Kerr: n=n₀+n₂I y φNL=(2π/λ)ΔnL. No se incluyen absorción, dispersión, daño ni agotamiento de bomba.</p>
+        </article>
+
+        <article class="panel physics-module photonic-module">
+          <div class="panel-heading"><div><p class="panel-index">24 — CRISTAL FOTÓNICO 1D</p><h3 data-i18n="pcTitle">Cristales fotónicos · bandas y gaps</h3></div><span class="mini-number">|Tr(M)/2| ≤ 1</span></div>
+          <p class="module-description" data-i18n="pcIntro">Alterna dos capas dieléctricas para formar una celda periódica. La relación de Bloch distingue bandas permitidas y bandas prohibidas.</p>
+          <div class="module-controls">
+            <div class="control-group"><div class="control-label"><label for="pc-index-a" data-i18n="pcIndexA">Índice de capa A</label><output id="pc-index-a-value" for="pc-index-a">1.45</output></div><input id="pc-index-a" type="range" min="1.1" max="2.2" step="0.01" value="1.45"><div class="range-hints"><span>1.10</span><span>2.20</span></div></div>
+            <div class="control-group"><div class="control-label"><label for="pc-index-b" data-i18n="pcIndexB">Índice de capa B</label><output id="pc-index-b-value" for="pc-index-b">2.10</output></div><input id="pc-index-b" type="range" min="1.2" max="3.5" step="0.01" value="2.1"><div class="range-hints"><span>1.20</span><span>3.50</span></div></div>
+            <div class="control-group"><div class="control-label"><label for="pc-thickness-a" data-i18n="pcThicknessA">Espesor de capa A</label><output id="pc-thickness-a-value" for="pc-thickness-a">95 nm</output></div><input id="pc-thickness-a" type="range" min="40" max="180" step="1" value="95"><div class="range-hints"><span>40 nm</span><span>180 nm</span></div></div>
+            <div class="control-group"><div class="control-label"><label for="pc-thickness-b" data-i18n="pcThicknessB">Espesor de capa B</label><output id="pc-thickness-b-value" for="pc-thickness-b">65 nm</output></div><input id="pc-thickness-b" type="range" min="40" max="180" step="1" value="65"><div class="range-hints"><span>40 nm</span><span>180 nm</span></div></div>
+            <div class="control-group"><div class="control-label"><label for="pc-periods" data-i18n="pcPeriods">Número de periodos</label><output id="pc-periods-value" for="pc-periods">6</output></div><input id="pc-periods" type="range" min="1" max="30" step="1" value="6"><div class="range-hints"><span>1</span><span>30</span></div></div>
+          </div>
+          <div class="physics-metrics three-metrics"><div class="physics-metric"><span data-i18n="pcDesignMetric">Longitud de onda de diseño</span><strong id="pc-design-value">548.5 nm</strong></div><div class="physics-metric"><span data-i18n="pcGapMetric">Fracción del barrido en gap</span><strong id="pc-gap-value">—</strong></div><div class="physics-metric"><span data-i18n="pcTransmissionMetric">Transmisión en λ de diseño</span><strong id="pc-transmission-value">—</strong></div></div>
+          <p id="pc-design-note" class="resolution-status" data-i18n="pcDesignInGap">La longitud de onda de diseño cae en una banda prohibida.</p>
+          <div class="module-visual"><div class="screen-label"><span data-i18n="pcTransmissionTitle">TRANSMISIÓN DE LA PILA FINITA</span><span>T(λ)</span></div><canvas id="pc-transmission-canvas" class="physics-chart" role="img" aria-label="Finite photonic crystal transmission spectrum" data-i18n-aria="canvasPcTransmission"></canvas></div>
+          <div class="module-visual"><div class="screen-label"><span data-i18n="pcBlochTitle">RELACIÓN DE DISPERSIÓN DE BLOCH</span><span>Tr(M)/2</span></div><canvas id="pc-bloch-canvas" class="physics-chart compact-chart" role="img" aria-label="Photonic crystal Bloch half trace" data-i18n-aria="canvasPcBloch"></canvas></div>
+          <p class="model-note" data-i18n="pcModelNote">Modelo 1D, incidencia normal, capas isotrópicas, dieléctricas y sin pérdidas. La transmisión se calcula con matrices características; las bandas de Bloch cumplen |Tr(M)/2|≤1. No se modelan dispersión material, defectos ni incidencia oblicua.</p>
+        </article>
+
+        <article class="panel physics-module squeezing-module">
+          <div class="panel-heading"><div><p class="panel-index">25 — ESTADOS SQUEEZED</p><h3 data-i18n="sqTitle">Luz comprimida · cuadraturas</h3></div><span class="mini-number">ΔX ΔP ≥ 1/2</span></div>
+          <p class="module-description" data-i18n="sqIntro">Reduce el ruido de una cuadratura por debajo del vacío y observa cómo aumenta la incertidumbre conjugada. El calor añade ruido térmico a ambas.</p>
+          <div class="module-controls">
+            <div class="control-group"><div class="control-label"><label for="sq-squeeze" data-i18n="sqAmount">Compresión ideal</label><output id="sq-squeeze-value" for="sq-squeeze">6.0 dB</output></div><input id="sq-squeeze" type="range" min="0" max="15" step="0.5" value="6"><div class="range-hints"><span>0 dB</span><span>15 dB</span></div></div>
+            <div class="control-group"><div class="control-label"><label for="sq-thermal" data-i18n="sqThermal">Ocupación térmica n̄</label><output id="sq-thermal-value" for="sq-thermal">0.00</output></div><input id="sq-thermal" type="range" min="0" max="5" step="0.05" value="0"><div class="range-hints"><span>0</span><span>5</span></div></div>
+            <div class="control-group"><div class="control-label"><label for="sq-angle" data-i18n="sqAngle">Ángulo de compresión</label><output id="sq-angle-value" for="sq-angle">0°</output></div><input id="sq-angle" type="range" min="0" max="180" step="1" value="0"><div class="range-hints"><span>0°</span><span>180°</span></div></div>
+          </div>
+          <div class="physics-metrics two-metrics"><div class="physics-metric"><span data-i18n="sqMinMetric">Varianza mínima / vacío</span><strong id="sq-min-value">0.251</strong></div><div class="physics-metric"><span data-i18n="sqMaxMetric">Varianza máxima / vacío</span><strong id="sq-max-value">3.981</strong></div><div class="physics-metric"><span data-i18n="sqUncertaintyMetric">√det(V) · límite 1/2</span><strong id="sq-uncertainty-value">0.500</strong></div><div class="physics-metric"><span data-i18n="sqAchievedMetric">Compresión efectiva</span><strong id="sq-achieved-value">6.00 dB</strong></div></div>
+          <div class="advanced-map-grid squeezing-visuals"><div class="module-visual"><div class="screen-label"><span data-i18n="sqEllipseTitle">ELIPSE DE INCERTIDUMBRE</span><span>X / P</span></div><canvas id="squeezing-ellipse-canvas" class="map-canvas" role="img" aria-label="Squeezed-state quadrature uncertainty ellipse" data-i18n-aria="canvasSqueezeEllipse"></canvas></div><div class="module-visual"><div class="screen-label"><span data-i18n="sqCurveTitle">VARIANZA SEGÚN CUADRATURA</span><span>V(θ)</span></div><canvas id="squeezing-quadrature-canvas" class="physics-chart" role="img" aria-label="Quadrature variance versus measurement angle" data-i18n-aria="canvasSqueezeCurve"></canvas></div></div>
+          <p class="model-note" data-i18n="sqModelNote">Convención [X,P]=i y varianza de vacío 1/2. Modelo squeezed térmico gaussiano monomodo: V=(n̄+1/2) R diag(e⁻²ʳ,e²ʳ) Rᵀ. No incluye pérdidas ni dinámica de generación.</p>
+        </article>
+
+        <article class="panel physics-module density-module">
+          <div class="panel-heading"><div><p class="panel-index">26 — MATRIZ DE DENSIDAD</p><h3 data-i18n="dmTitle">Entrelazamiento de dos qubits</h3></div><span class="mini-number">ρ · Tr(ρ²)</span></div>
+          <p class="module-description" data-i18n="dmIntro">Mezcla el estado de Bell Φ⁺ con ruido blanco. Inspecciona la matriz de densidad y observa cuándo aparece entrelazamiento según la transposición parcial.</p>
+          <div class="module-controls single-control"><div class="control-group"><div class="control-label"><label for="dm-bell-fraction" data-i18n="dmBellFraction">Fracción del estado Bell p</label><output id="dm-bell-fraction-value" for="dm-bell-fraction">0.80</output></div><input id="dm-bell-fraction" type="range" min="0" max="1" step="0.01" value="0.8"><div class="range-hints"><span>0 · mezcla máxima</span><span>1 · estado Bell puro</span></div></div></div>
+          <div class="physics-metrics three-metrics"><div class="physics-metric"><span data-i18n="dmPurity">Pureza Tr(ρ²)</span><strong id="dm-purity-value">0.730</strong></div><div class="physics-metric"><span data-i18n="dmConcurrence">Concurrencia</span><strong id="dm-concurrence-value">0.700</strong></div><div class="physics-metric"><span data-i18n="dmNegativity">Negatividad</span><strong id="dm-negativity-value">0.350</strong></div></div>
+          <p id="dm-entanglement-status" class="resolution-status is-resolved" data-i18n="dmEntangled">Estado entrelazado (p &gt; 1/3).</p>
+          <div class="module-visual density-visual"><div class="screen-label"><span data-i18n="dmMatrixTitle">MATRIZ DE DENSIDAD · BASE COMPUTACIONAL</span><span>ρᵢⱼ</span></div><canvas id="density-matrix-canvas" class="density-matrix-canvas" role="img" aria-label="Two-qubit density matrix heatmap" data-i18n-aria="canvasDensityMatrix"></canvas></div>
+          <p class="model-note" data-i18n="dmModelNote">Familia isotrópica de dos qubits: ρ=p|Φ⁺⟩⟨Φ⁺|+(1−p)I/4. Para esta familia, el umbral PPT es p=1/3 y la negatividad es max[0,(3p−1)/4]. Es un ejemplo didáctico de dimensión 2×2, no un simulador cuántico general.</p>
+        </article>
+      </div>
+      <p class="reference-footnote" data-i18n="v07ScopeNote">Estos modelos son idealizados: SHG de onda plana y bomba no agotada, cristal fotónico 1D sin pérdidas a incidencia normal, estado squeezed gaussiano monomodo y familia isotrópica de dos qubits.</p>
+    </section>
+
   </main>
 
   <footer class="site-footer">

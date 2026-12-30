@@ -3,7 +3,7 @@
 
 # Scientific references / Referencias científicas / Références scientifiques
 
-This bibliography documents the scientific basis and teaching scope of Fourier-Optics-Bench. It covers scalar diffraction, Fresnel and Fraunhofer propagation, Fourier optics, interferometry, polarization, digital holography, grating spectroscopy, Gaussian-beam propagation, first-order optical coherence, single-photon path complementarity, and single-mode photon statistics. The project has a Zenodo concept DOI (10.5281/zenodo.25799519); the v0.6.0 version-specific DOI will be added after Zenodo archives that release.
+This bibliography documents the scientific basis and teaching scope of Fourier-Optics-Bench. It covers scalar diffraction, Fresnel and Fraunhofer propagation, Fourier optics, interferometry, polarization, digital holography, grating spectroscopy, Gaussian-beam propagation, optical coherence, introductory quantum optics, second-harmonic generation, the Kerr effect, 1D photonic crystals, squeezed states, and two-qubit density matrices. The project concept DOI is 10.5281/zenodo.25799519; v0.6.0 is the latest archived release while source version v0.7.0 is being prepared.
 
 ## Primary scientific references with DOI
 
@@ -69,6 +69,18 @@ This bibliography documents the scientific basis and teaching scope of Fourier-O
 
 29. **KTH Royal Institute of Technology.** *Quantum Photonics — Lecture Notes*, Chapter 3: Photon Statistics. [Open lecture notes PDF](https://www.kth.se/social/files/6632727f51b1775ccc015ca6/quantum-photonics-lecture-notes.pdf). Single-mode coherent, thermal and Fock photon-number distributions and their second-order correlations.
 
+## Nonlinear optics, photonic crystals, and advanced quantum-state references
+
+30. **New, G. (2011).** “Frequency mixing.” In *Introduction to Nonlinear Optics*, pp. 19–44. Cambridge University Press. DOI: [10.1017/CBO9780511975851.003](https://doi.org/10.1017/CBO9780511975851.003). Second-harmonic generation, coupled-wave equations, phase mismatch, and the undepleted-pump approximation.
+
+31. **Guenther, B. D. (2015).** “Nonlinear Optics.” In *Modern Optics* (2nd ed.), pp. 664–713. Oxford University Press. DOI: [10.1093/acprof:oso/9780198738770.003.0015](https://doi.org/10.1093/acprof:oso/9780198738770.003.0015). Nonlinear susceptibility, intensity-dependent refractive index, Kerr response, and phase matching. See also Loriot, V., Hertz, E., Faucher, O., & Lavorel, B. (2009), “Measurement of high order Kerr refractive index of major air components,” *Optics Express*, 17(16), 13429–13434. DOI: [10.1364/oe.17.013429](https://doi.org/10.1364/oe.17.013429), for an experimental determination in gases.
+
+32. **Mishra, S., & Satpathy, S. (2003).** “One-dimensional photonic crystal: The Kronig–Penney model.” *Physical Review B*, 68, 045121. DOI: [10.1103/PhysRevB.68.045121](https://doi.org/10.1103/PhysRevB.68.045121). Bloch band equation, stop bands, and transfer-matrix calculation for alternating dielectric layers.
+
+33. **Walls, D. F. (1983).** “Squeezed states of light.” *Nature*, 306, 141–146. DOI: [10.1038/306141a0](https://doi.org/10.1038/306141a0). Quadrature uncertainty, squeezing, and the reduction of fluctuations below the vacuum/coherent-state level in one quadrature.
+
+34. **Bartkiewicz, K., Beran, J., Lemr, K., Norek, M., & Miranowicz, A. (2015).** “Quantifying entanglement of a two-qubit system via measurable and invariant moments of its partially transposed density matrix.” *Physical Review A*, 91, 022323. DOI: [10.1103/PhysRevA.91.022323](https://doi.org/10.1103/PhysRevA.91.022323). Density matrices, partial transpose, and negativity as an entanglement measure for two-qubit states.
+
 ## Documentation reference
 
 - **GitHub.** [Writing mathematical expressions](https://docs.github.com/en/get-started/writing-on-github/working-with-advanced-formatting/writing-mathematical-expressions). Official documentation for inline `$...$` expressions and display equations in fenced `math` blocks.
@@ -96,6 +108,11 @@ This bibliography documents the scientific basis and teaching scope of Fourier-O
 | Gaussian-spectrum first-order coherence | $|g^{(1)}(\tau)|=\exp[-(\pi\Delta\nu\tau)^2/(4\ln2)]$; 1/e coherence-length convention | 24, 28 |
 | Single-photon path complementarity | $D^2+V^2\leq1$; ideal pure-marker model saturates the bound | 26 |
 | Single-mode photon statistics | Poisson, geometric thermal and fixed-number Fock distributions; Fano factor and $g^{(2)}(0)$ | 25, 27, 29 |
+| Second-harmonic generation and phase matching | $I_{2\omega}\propto L^2[\sin(\Delta kL/2)/(\Delta kL/2)]^2$ in the plane-wave, undepleted-pump model | 30 |
+| Kerr nonlinear index | $n(I)=n_0+n_2I$ and nonlinear phase accumulation | 31 |
+| 1D photonic-crystal bands | Bloch half-trace and finite bilayer transfer matrices at normal incidence | 32 |
+| Single-mode squeezed thermal states | Rotated quadrature covariance; $\det V=(\bar n+1/2)^2\geq1/4$ | 33 |
+| Two-qubit Bell-white-noise example | Density matrix, partial-transpose threshold and negativity | 34 |
 
 ## Model scope and reproducibility
 
@@ -103,7 +120,7 @@ The slit bench and Fresnel propagator are one-dimensional and scalar. The 2D ape
 
 The Michelson and Fabry–Pérot modules are ideal scalar interferometers. Michelson assumes two coherent beams with unit visibility; finite coherence length, misalignment, polarization mismatch, beamsplitter imbalance, and arm losses are omitted. Fabry–Pérot assumes two identical, lossless mirrors at normal incidence; coating phase shifts, absorption, dispersion, and angular spread are omitted. The Jones module is a separate monochromatic plane-wave calculation and is not coupled to scalar diffraction.
 
-The holography module creates a synthetic coherent object and tilted plane-wave reference, records $|O+R|^2$, isolates one Fourier sideband, and demodulates it. It does not process camera captures or model sensor noise, saturation, speckle, and aberrations. The spectrometer assumes an ideal uniform reflection grating at normal incidence and two equal-weight spectral lines; the resolving-power relation $\mathcal{R}=mN$ is an ideal limit. Gaussian propagation uses a paraxial Gaussian-beam envelope, with $M^2$ incorporated as an effective propagation factor; it is not a substitute for ISO 11146 beam characterization. The coherence module assumes a narrow Gaussian spectral-intensity profile and defines its coherence length at a 1/e field-correlation amplitude. The single-photon Mach–Zehnder uses a balanced interferometer and a pure path marker, so its parameter choice saturates the Englert complementarity bound rather than exploring every mixed-marker state. Photon statistics are ideal single-mode distributions; the thermal model is geometric (single mode), while multimode thermal light, detector response and loss are not included. The Fano factor and zero-delay $g^{(2)}(0)$ are ensemble predictions, not simulated click-by-click detector records.
+The holography module creates a synthetic coherent object and tilted plane-wave reference, records $|O+R|^2$, isolates one Fourier sideband, and demodulates it. It does not process camera captures or model sensor noise, saturation, speckle, and aberrations. The spectrometer assumes an ideal uniform reflection grating at normal incidence and two equal-weight spectral lines; the resolving-power relation $\mathcal{R}=mN$ is an ideal limit. Gaussian propagation uses a paraxial Gaussian-beam envelope, with $M^2$ incorporated as an effective propagation factor; it is not a substitute for ISO 11146 beam characterization. The coherence module assumes a narrow Gaussian spectral-intensity profile and defines its coherence length at a 1/e field-correlation amplitude. The single-photon Mach–Zehnder uses a balanced interferometer and a pure path marker, so its parameter choice saturates the Englert complementarity bound rather than exploring every mixed-marker state. Photon statistics are ideal single-mode distributions; the thermal model is geometric (single mode), while multimode thermal light, detector response and loss are not included. The Fano factor and zero-delay $g^{(2)}(0)$ are ensemble predictions, not simulated click-by-click detector records. The nonlinear-optics model uses plane waves, an undepleted pump and a relative SHG phase-matching envelope; it does not calculate absolute conversion efficiency, walk-off, absorption or pump depletion. Its Kerr model uses the instantaneous scalar relation $n=n_0+n_2I$. The photonic-crystal calculation is a lossless, isotropic 1D binary dielectric stack at normal incidence, without material dispersion. The squeezed-state module is a single-mode Gaussian covariance model. The two-qubit density matrix is restricted to a Bell state mixed with white noise; its PPT threshold and negativity are not a general-purpose entanglement solver.
 
 Finite sampling, finite computational windows, and paraxial assumptions affect numerical results. These are teaching models rather than full vector Maxwell solvers or metrology-grade instrument models. Fresnel-number regime bands are conservative visual cues, not universal boundaries.
 
@@ -111,8 +128,8 @@ Finite sampling, finite computational windows, and paraxial assumptions affect n
 
 ## Resumen en español
 
-Las referencias respaldan la difracción escalar, las aproximaciones de Fresnel y Fraunhofer, la óptica de Fourier, la interferometría, la polarización, la holografía digital, la espectroscopia, los haces gaussianos, la coherencia óptica y la óptica cuántica introductoria. El proyecto dispone del DOI conceptual Zenodo 10.5281/zenodo.25799519; el DOI específico de v0.6.0 se añadirá después de archivar esa versión.
+Las referencias respaldan la difracción escalar, las aproximaciones de Fresnel y Fraunhofer, la óptica de Fourier, la interferometría, la polarización, la holografía digital, la espectroscopia, los haces gaussianos, la coherencia óptica, la óptica no lineal, los cristales fotónicos y los estados cuánticos avanzados. El proyecto dispone del DOI conceptual Zenodo 10.5281/zenodo.25799519; v0.6.0 es la última versión archivada y el código fuente v0.7.0 se está preparando para un futuro depósito en Zenodo.
 
 ## Résumé en français
 
-Les références étayent la diffraction scalaire, les approximations de Fresnel et Fraunhofer, l’optique de Fourier, l’interférométrie, la polarisation, l’holographie numérique, la spectroscopie, les faisceaux gaussiens, la cohérence optique et l’introduction à l’optique quantique. Le projet possède le DOI conceptuel Zenodo 10.5281/zenodo.25799519 ; le DOI spécifique de v0.6.0 sera ajouté après l’archivage de cette version.
+Les références étayent la diffraction scalaire, les approximations de Fresnel et Fraunhofer, l’optique de Fourier, l’interférométrie, la polarisation, l’holographie numérique, la spectroscopie, les faisceaux gaussiens, la cohérence optique, l’optique non linéaire, les cristaux photoniques et les états quantiques avancés. Le projet possède le DOI conceptuel Zenodo 10.5281/zenodo.25799519 ; v0.6.0 est la dernière version archivée et le code source v0.7.0 est en préparation pour un futur dépôt dans Zenodo.

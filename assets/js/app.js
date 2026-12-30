@@ -2,7 +2,7 @@
  * Copyright (C) 2026 Pedro Sordo Martínez <amurlaniakea@gmail.com>
  */
 
-import { DEFAULT_CONFIG, calculateTeachingMetrics, simulate, simulateFourier2D, airyIntensityNormalized, calculateRayleigh, calculateMichelson, simulateMichelsonProfile, calculateFabryPerot, simulateFabryPerotSpectrum, calculatePolarization, simulateDigitalHologram, calculateGratingSpectrometer, calculateGaussianBeam, calculateOpticalCoherence, calculateSinglePhotonInterference, calculatePhotonStatistics } from "./optics.js";
+import { DEFAULT_CONFIG, calculateTeachingMetrics, simulate, simulateFourier2D, airyIntensityNormalized, calculateRayleigh, calculateMichelson, simulateMichelsonProfile, calculateFabryPerot, simulateFabryPerotSpectrum, calculatePolarization, simulateDigitalHologram, calculateGratingSpectrometer, calculateGaussianBeam, calculateOpticalCoherence, calculateSinglePhotonInterference, calculatePhotonStatistics, calculateNonlinearOptics, calculatePhotonicCrystal, calculateSqueezedState, calculateBellMixture } from "./optics.js";
 import { TRANSLATIONS, translate } from "./i18n.js";
 
 const state = {
@@ -110,6 +110,29 @@ const quantumControls = {
   photonState: element("photon-state"),
   photonMean: element("photon-mean"),
   photonMeanValue: element("photon-mean-value")
+};
+
+
+const nonlinearControls = {
+  length: element("nl-length"),
+  mismatch: element("nl-mismatch"),
+  intensity: element("nl-intensity"),
+  n2: element("nl-n2")
+};
+
+const photonicControls = {
+  nA: element("pc-index-a"),
+  nB: element("pc-index-b"),
+  thicknessA: element("pc-thickness-a"),
+  thicknessB: element("pc-thickness-b"),
+  periods: element("pc-periods")
+};
+
+const advancedQuantumControls = {
+  squeeze: element("sq-squeeze"),
+  thermal: element("sq-thermal"),
+  angle: element("sq-angle"),
+  bellFraction: element("dm-bell-fraction")
 };
 
 function currentText(key) {
@@ -762,6 +785,160 @@ function drawQuantumOptics() {
   drawPhotonStatistics();
 }
 
+function drawNonlinearOptics() {
+  const length = Number(nonlinearControls.length.value);
+  const mismatch = Number(nonlinearControls.mismatch.value);
+  const intensity = Number(nonlinearControls.intensity.value);
+  const n2 = Number(nonlinearControls.n2.value);
+  const result = calculateNonlinearOptics({
+    wavelengthNm: state.wavelengthNm,
+    crystalLengthMm: length,
+    phaseMismatchPerMm: mismatch,
+    intensityGWcm2: intensity,
+    n2Scale: n2
+  });
+  element("nl-length-value").textContent = `${length.toFixed(1)} mm`;
+  element("nl-mismatch-value").textContent = `${mismatch.toFixed(2)} mm⁻¹`;
+  element("nl-intensity-value").textContent = `${intensity.toFixed(2)} GW/cm²`;
+  element("nl-n2-value").textContent = `${n2.toFixed(1)} × 10⁻²⁰ m²/W`;
+  element("nl-phase-match-value").textContent = `${(result.phaseMatching * 100).toFixed(1)}%`;
+  element("nl-relative-signal-value").textContent = result.relativeSHGSignalMm2.toFixed(2);
+  element("nl-delta-index-value").textContent = result.nonlinearIndex.toExponential(2);
+  element("nl-kerr-phase-value").textContent = `${result.nonlinearPhaseRad.toFixed(4)} rad`;
+  drawLine(element("shg-phase-canvas"), result.mismatchAxisPerMm, result.phaseMatchingCurve, {
+    xMin: result.mismatchAxisPerMm[0], xMax: result.mismatchAxisPerMm.at(-1), yMin: 0, yMax: 1,
+    xLabel: currentText("nlMismatchAxis"), yLabel: currentText("nlResponseAxis"), xDecimals: 1
+  });
+}
+
+function drawPhotonicCrystal() {
+  const result = calculatePhotonicCrystal({
+    nA: Number(photonicControls.nA.value),
+    nB: Number(photonicControls.nB.value),
+    thicknessANm: Number(photonicControls.thicknessA.value),
+    thicknessBNm: Number(photonicControls.thicknessB.value),
+    periods: Number(photonicControls.periods.value),
+    wavelengthMinNm: 350,
+    wavelengthMaxNm: 950,
+    samples: 401
+  });
+  element("pc-index-a-value").textContent = Number(photonicControls.nA.value).toFixed(2);
+  element("pc-index-b-value").textContent = Number(photonicControls.nB.value).toFixed(2);
+  element("pc-thickness-a-value").textContent = `${photonicControls.thicknessA.value} nm`;
+  element("pc-thickness-b-value").textContent = `${photonicControls.thicknessB.value} nm`;
+  element("pc-periods-value").textContent = photonicControls.periods.value;
+  element("pc-design-value").textContent = `${result.designWavelengthNm.toFixed(1)} nm`;
+  element("pc-gap-value").textContent = `${(result.stopBandFraction * 100).toFixed(1)}%`;
+  element("pc-transmission-value").textContent = result.designPointInRange
+    ? `${(result.designPointTransmittance * 100).toFixed(1)}%` : "—";
+  element("pc-design-note").textContent = currentText(result.designPointInRange
+    ? (Math.abs(result.designPointBlochHalfTrace) > 1 ? "pcDesignInGap" : "pcDesignInBand")
+    : "pcDesignOutsideRange");
+  drawLine(element("pc-transmission-canvas"), result.wavelengthNm, result.transmittance, {
+    xMin: 350, xMax: 950, yMin: 0, yMax: 1,
+    xLabel: currentText("pcWavelengthAxis"), yLabel: currentText("pcTransmissionAxis"), xDecimals: 0
+  });
+  drawLine(element("pc-bloch-canvas"), result.wavelengthNm, result.blochHalfTrace, {
+    xMin: 350, xMax: 950, yMin: -2, yMax: 2,
+    xLabel: currentText("pcWavelengthAxis"), yLabel: "Tr(M) / 2", xDecimals: 0
+  });
+}
+
+function drawSqueezedEllipse(canvas, result) {
+  const { context: ctx, width, height } = canvasContext(canvas);
+  const centerX = width / 2;
+  const centerY = height / 2;
+  const radius = Math.max(12, Math.min(width, height) * 0.31);
+  ctx.clearRect(0, 0, width, height);
+  ctx.fillStyle = themeColor("--panel");
+  ctx.fillRect(0, 0, width, height);
+  ctx.strokeStyle = themeColor("--grid");
+  ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(centerX, 14); ctx.lineTo(centerX, height - 14);
+  ctx.moveTo(14, centerY); ctx.lineTo(width - 14, centerY); ctx.stroke();
+  ctx.setLineDash([4, 4]);
+  ctx.beginPath(); ctx.arc(centerX, centerY, radius, 0, 2 * Math.PI); ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.save();
+  ctx.translate(centerX, centerY);
+  ctx.rotate(-result.angleDeg * Math.PI / 180);
+  const minRadius = radius * Math.sqrt(result.normalizedMinVariance);
+  const maxRadius = radius * Math.sqrt(result.normalizedMaxVariance);
+  const gradient = ctx.createLinearGradient(-maxRadius, 0, maxRadius, 0);
+  gradient.addColorStop(0, themeColor("--accent"));
+  gradient.addColorStop(1, themeColor("--violet"));
+  ctx.fillStyle = "rgba(94,234,212,0.12)";
+  ctx.strokeStyle = gradient;
+  ctx.lineWidth = 2.5;
+  ctx.beginPath(); ctx.ellipse(0, 0, minRadius, maxRadius, 0, 0, 2 * Math.PI); ctx.fill(); ctx.stroke();
+  ctx.restore();
+  ctx.fillStyle = themeColor("--muted");
+  ctx.font = "12px system-ui, sans-serif";
+  ctx.fillText("X", width - 18, centerY - 7);
+  ctx.fillText("P", centerX + 8, 15);
+}
+
+function drawDensityMatrix(canvas, matrix) {
+  const { context: ctx, width, height } = canvasContext(canvas);
+  const size = Math.min(width - 28, height - 28);
+  const cell = size / 4;
+  const left = (width - size) / 2;
+  const top = (height - size) / 2;
+  ctx.clearRect(0, 0, width, height);
+  ctx.fillStyle = themeColor("--panel"); ctx.fillRect(0, 0, width, height);
+  ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  for (let row = 0; row < 4; row += 1) {
+    for (let column = 0; column < 4; column += 1) {
+      const value = matrix[row][column];
+      const strength = Math.min(1, Math.abs(value) * 2);
+      ctx.fillStyle = `rgba(94,234,212,${0.08 + 0.78 * strength})`;
+      ctx.fillRect(left + column * cell + 2, top + row * cell + 2, cell - 4, cell - 4);
+      ctx.strokeStyle = themeColor("--line"); ctx.strokeRect(left + column * cell + 2, top + row * cell + 2, cell - 4, cell - 4);
+      ctx.fillStyle = strength > 0.48 ? "#07111e" : themeColor("--text");
+      ctx.font = "12px system-ui, sans-serif";
+      ctx.fillText(value.toFixed(2), left + (column + 0.5) * cell, top + (row + 0.5) * cell);
+    }
+  }
+  ctx.textAlign = "start"; ctx.textBaseline = "alphabetic";
+}
+
+function drawSqueezedState() {
+  const squeezeDb = Number(advancedQuantumControls.squeeze.value);
+  const thermalPhotons = Number(advancedQuantumControls.thermal.value);
+  const angleDeg = Number(advancedQuantumControls.angle.value);
+  const result = calculateSqueezedState({ squeezeDb, thermalPhotons, angleDeg });
+  element("sq-squeeze-value").textContent = `${squeezeDb.toFixed(1)} dB`;
+  element("sq-thermal-value").textContent = thermalPhotons.toFixed(2);
+  element("sq-angle-value").textContent = `${angleDeg}°`;
+  element("sq-min-value").textContent = result.normalizedMinVariance.toFixed(3);
+  element("sq-max-value").textContent = result.normalizedMaxVariance.toFixed(3);
+  element("sq-uncertainty-value").textContent = result.uncertaintyProduct.toFixed(3);
+  element("sq-achieved-value").textContent = `${result.achievedSqueezingDb.toFixed(2)} dB`;
+  drawSqueezedEllipse(element("squeezing-ellipse-canvas"), result);
+  drawLine(element("squeezing-quadrature-canvas"), result.quadratureAngleDeg, result.quadratureVariance, {
+    xMin: 0, xMax: 180, yMin: 0, yMax: Math.max(1, result.normalizedMaxVariance * 0.5),
+    xLabel: currentText("sqAngleAxis"), yLabel: currentText("sqVarianceAxis"), xDecimals: 0
+  });
+}
+
+function drawBellDensity() {
+  const bellFraction = Number(advancedQuantumControls.bellFraction.value);
+  const result = calculateBellMixture({ bellFraction });
+  element("dm-bell-fraction-value").textContent = bellFraction.toFixed(2);
+  element("dm-purity-value").textContent = result.purity.toFixed(3);
+  element("dm-concurrence-value").textContent = result.concurrence.toFixed(3);
+  element("dm-negativity-value").textContent = result.negativity.toFixed(3);
+  element("dm-entanglement-status").textContent = currentText(result.entangled ? "dmEntangled" : "dmSeparable");
+  drawDensityMatrix(element("density-matrix-canvas"), result.densityMatrix);
+}
+
+function drawAdvancedQuantumLabs() {
+  drawNonlinearOptics();
+  drawPhotonicCrystal();
+  drawSqueezedState();
+  drawBellDensity();
+}
+
 function drawAdvancedOptics() {
   drawDigitalHolography();
   drawSpectrometer();
@@ -857,6 +1034,7 @@ function reset() {
   drawInterferometry();
   drawAdvancedOptics();
   drawQuantumOptics();
+  drawAdvancedQuantumLabs();
 }
 
 function setLanguage(language) {
@@ -868,6 +1046,7 @@ function setLanguage(language) {
   drawInterferometry();
   drawAdvancedOptics();
   drawQuantumOptics();
+  drawAdvancedQuantumLabs();
 }
 
 function setTheme(theme) {
@@ -880,12 +1059,13 @@ function setTheme(theme) {
   drawInterferometry();
   drawAdvancedOptics();
   drawQuantumOptics();
+  drawAdvancedQuantumLabs();
 }
 
 [controls.wavelength, controls.slitWidth, controls.slitPeriod, controls.slitCount, controls.distance, controls.mode]
   .forEach((control) => control.addEventListener("input", drawAll));
 controls.language.addEventListener("change", (event) => setLanguage(event.target.value));
-controls.wavelength.addEventListener("input", () => { drawRayleigh(); drawMichelson(); drawFabryPerot(); drawAdvancedOptics(); drawQuantumOptics(); });
+controls.wavelength.addEventListener("input", () => { drawRayleigh(); drawMichelson(); drawFabryPerot(); drawAdvancedOptics(); drawQuantumOptics(); drawAdvancedQuantumLabs(); });
 [fourierControls.shape, fourierControls.filter, fourierControls.cutoff].forEach((control) => {
   control.addEventListener("input", drawFourier2D);
   control.addEventListener("change", drawFourier2D);
@@ -922,13 +1102,21 @@ polarizationControls.waveplate.addEventListener("change", drawPolarization);
 quantumControls.photonState.addEventListener("change", drawPhotonStatistics);
 quantumControls.photonMean.addEventListener("input", drawPhotonStatistics);
 
+[nonlinearControls.length, nonlinearControls.mismatch, nonlinearControls.intensity, nonlinearControls.n2]
+  .forEach((control) => control.addEventListener("input", drawNonlinearOptics));
+[photonicControls.nA, photonicControls.nB, photonicControls.thicknessA, photonicControls.thicknessB, photonicControls.periods]
+  .forEach((control) => control.addEventListener("input", drawPhotonicCrystal));
+[advancedQuantumControls.squeeze, advancedQuantumControls.thermal, advancedQuantumControls.angle]
+  .forEach((control) => control.addEventListener("input", drawSqueezedState));
+advancedQuantumControls.bellFraction.addEventListener("input", drawBellDensity);
+
 document.querySelectorAll("[data-preset]").forEach((button) => {
   button.addEventListener("click", () => setPreset(button.dataset.preset));
 });
 document.querySelectorAll("[data-lesson]").forEach((button) => {
   button.addEventListener("click", () => setLesson(button.dataset.lesson));
 });
-window.addEventListener("resize", () => window.requestAnimationFrame(() => { drawAll(); drawFourier2D(); drawRayleigh(); drawInterferometry(); drawAdvancedOptics(); drawQuantumOptics(); }));
+window.addEventListener("resize", () => window.requestAnimationFrame(() => { drawAll(); drawFourier2D(); drawRayleigh(); drawInterferometry(); drawAdvancedOptics(); drawQuantumOptics(); drawAdvancedQuantumLabs(); }));
 
 applyTranslations();
 drawAll();
@@ -937,3 +1125,4 @@ drawRayleigh();
 drawInterferometry();
 drawAdvancedOptics();
 drawQuantumOptics();
+drawAdvancedQuantumLabs();

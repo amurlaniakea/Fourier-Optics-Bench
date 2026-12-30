@@ -971,3 +971,245 @@ export function calculatePhotonStatistics(config = {}) {
     g2Zero
   };
 }
+
+/**
+ * Educational second-harmonic phase matching and instantaneous Kerr response.
+ * SHG uses the undepleted-pump plane-wave envelope: I_2w is proportional to
+ * L² sinc²(Delta-k L/2). The returned signal is a relative proxy, not an
+ * absolute conversion efficiency. Kerr quantities use n(I)=n0+n2 I.
+ */
+export function calculateNonlinearOptics(config = {}) {
+  const wavelengthNm = config.wavelengthNm ?? 532;
+  const crystalLengthMm = config.crystalLengthMm ?? 5;
+  const phaseMismatchPerMm = config.phaseMismatchPerMm ?? 0;
+  const intensityGWcm2 = config.intensityGWcm2 ?? 1;
+  const n2Scale = config.n2Scale ?? 1.5;
+  if (![wavelengthNm, crystalLengthMm, phaseMismatchPerMm, intensityGWcm2, n2Scale].every(Number.isFinite)
+      || wavelengthNm <= 0 || crystalLengthMm <= 0 || intensityGWcm2 < 0 || n2Scale < 0) {
+    throw new RangeError("Nonlinear-optics parameters must be finite; wavelength and length must be positive and intensity and n2 non-negative.");
+  }
+  const argument = phaseMismatchPerMm * crystalLengthMm / 2;
+  const sinc = Math.abs(argument) < 1e-12 ? 1 : Math.sin(argument) / argument;
+  const phaseMatching = sinc ** 2;
+  const relativeSHGSignalMm2 = crystalLengthMm ** 2 * phaseMatching;
+  const intensityWm2 = intensityGWcm2 * 1e13;
+  const nonlinearIndex = n2Scale * 1e-20 * intensityWm2;
+  const nonlinearPhaseRad = 2 * Math.PI / (wavelengthNm * 1e-9)
+    * nonlinearIndex * crystalLengthMm * 1e-3;
+  const mismatchAxisPerMm = new Float64Array(401);
+  const phaseMatchingCurve = new Float64Array(401);
+  const mismatchLimit = 4 * Math.PI / crystalLengthMm;
+  for (let index = 0; index < mismatchAxisPerMm.length; index += 1) {
+    const mismatch = -mismatchLimit + 2 * mismatchLimit * index / (mismatchAxisPerMm.length - 1);
+    const x = mismatch * crystalLengthMm / 2;
+    const value = Math.abs(x) < 1e-12 ? 1 : (Math.sin(x) / x) ** 2;
+    mismatchAxisPerMm[index] = mismatch;
+    phaseMatchingCurve[index] = value;
+  }
+  return {
+    wavelengthNm,
+    crystalLengthMm,
+    phaseMismatchPerMm,
+    intensityGWcm2,
+    n2Scale,
+    phaseMatching,
+    relativeSHGSignalMm2,
+    nonlinearIndex,
+    nonlinearPhaseRad,
+    mismatchAxisPerMm,
+    phaseMatchingCurve
+  };
+}
+
+/** Complex multiplication for the lossless normal-incidence transfer matrix. */
+function multiplyComplex(a, b) {
+  return [a[0] * b[0] - a[1] * b[1], a[0] * b[1] + a[1] * b[0]];
+}
+
+function addComplex(a, b) {
+  return [a[0] + b[0], a[1] + b[1]];
+}
+
+function multiplyMatrix2(left, right) {
+  const result = Array.from({ length: 4 }, () => [0, 0]);
+  const [a, b, c, d] = left;
+  const [e, f, g, h] = right;
+  result[0] = addComplex(multiplyComplex(a, e), multiplyComplex(b, g));
+  result[1] = addComplex(multiplyComplex(a, f), multiplyComplex(b, h));
+  result[2] = addComplex(multiplyComplex(c, e), multiplyComplex(d, g));
+  result[3] = addComplex(multiplyComplex(c, f), multiplyComplex(d, h));
+  return result;
+}
+
+function layerCharacteristicMatrix(refractiveIndex, phase) {
+  const cosine = Math.cos(phase);
+  const sine = Math.sin(phase);
+  return [
+    [cosine, 0], [0, sine / refractiveIndex],
+    [0, refractiveIndex * sine], [cosine, 0]
+  ];
+}
+
+/**
+ * Normal-incidence, lossless 1D dielectric bilayer photonic crystal.
+ * Bloch half-trace classifies allowed bands (|Tr(M)/2| <= 1) and gaps;
+ * finite-stack transmission is computed with characteristic matrices.
+ */
+export function calculatePhotonicCrystal(config = {}) {
+  const nA = config.nA ?? 1.45;
+  const nB = config.nB ?? 2.1;
+  const thicknessANm = config.thicknessANm ?? 95;
+  const thicknessBNm = config.thicknessBNm ?? 65;
+  const periods = config.periods ?? 6;
+  const wavelengthMinNm = config.wavelengthMinNm ?? 350;
+  const wavelengthMaxNm = config.wavelengthMaxNm ?? 950;
+  const samples = config.samples ?? 401;
+  if (![nA, nB, thicknessANm, thicknessBNm, wavelengthMinNm, wavelengthMaxNm].every(Number.isFinite)
+      || nA < 1 || nB < 1 || thicknessANm <= 0 || thicknessBNm <= 0
+      || wavelengthMinNm <= 0 || wavelengthMaxNm <= wavelengthMinNm) {
+    throw new RangeError("Photonic-crystal indices, thicknesses and wavelength range must be finite and physical.");
+  }
+  if (!Number.isInteger(periods) || periods < 1 || periods > 30) {
+    throw new RangeError("Photonic-crystal periods must be an integer from 1 to 30.");
+  }
+  if (!Number.isInteger(samples) || samples < 101 || samples > 2001) {
+    throw new RangeError("Photonic-crystal samples must be an integer from 101 to 2001.");
+  }
+  const wavelengthNm = new Float64Array(samples);
+  const blochHalfTrace = new Float64Array(samples);
+  const transmittance = new Float64Array(samples);
+  const stopBand = new Uint8Array(samples);
+  const periodNm = thicknessANm + thicknessBNm;
+  const designWavelengthNm = 2 * (nA * thicknessANm + nB * thicknessBNm);
+  let stopBandSamples = 0;
+  for (let index = 0; index < samples; index += 1) {
+    const wavelength = wavelengthMinNm + (wavelengthMaxNm - wavelengthMinNm) * index / (samples - 1);
+    const phaseA = 2 * Math.PI * nA * thicknessANm / wavelength;
+    const phaseB = 2 * Math.PI * nB * thicknessBNm / wavelength;
+    const cosA = Math.cos(phaseA);
+    const cosB = Math.cos(phaseB);
+    const sinA = Math.sin(phaseA);
+    const sinB = Math.sin(phaseB);
+    const bloch = cosA * cosB - 0.5 * (nA / nB + nB / nA) * sinA * sinB;
+    const isStopBand = Math.abs(bloch) > 1 + 1e-10;
+    wavelengthNm[index] = wavelength;
+    blochHalfTrace[index] = bloch;
+    stopBand[index] = isStopBand ? 1 : 0;
+    if (isStopBand) stopBandSamples += 1;
+
+    const matrixA = layerCharacteristicMatrix(nA, phaseA);
+    const matrixB = layerCharacteristicMatrix(nB, phaseB);
+    let total = [[1, 0], [0, 0], [0, 0], [1, 0]];
+    for (let cell = 0; cell < periods; cell += 1) {
+      total = multiplyMatrix2(total, matrixA);
+      total = multiplyMatrix2(total, matrixB);
+    }
+    const denominator = total.reduce((sum, entry) => addComplex(sum, entry), [0, 0]);
+    const denominatorMagnitudeSquared = denominator[0] ** 2 + denominator[1] ** 2;
+    const value = denominatorMagnitudeSquared > 0 ? 4 / denominatorMagnitudeSquared : 0;
+    transmittance[index] = Math.min(1, Math.max(0, value));
+  }
+  const centerIndex = Math.round((samples - 1) * (designWavelengthNm - wavelengthMinNm) / (wavelengthMaxNm - wavelengthMinNm));
+  const safeCenterIndex = Math.max(0, Math.min(samples - 1, centerIndex));
+  return {
+    nA,
+    nB,
+    thicknessANm,
+    thicknessBNm,
+    periods,
+    periodNm,
+    designWavelengthNm,
+    wavelengthNm,
+    blochHalfTrace,
+    transmittance,
+    stopBand,
+    stopBandFraction: stopBandSamples / samples,
+    designPointInRange: designWavelengthNm >= wavelengthMinNm && designWavelengthNm <= wavelengthMaxNm,
+    designPointBlochHalfTrace: blochHalfTrace[safeCenterIndex],
+    designPointTransmittance: transmittance[safeCenterIndex]
+  };
+}
+
+/**
+ * Single-mode squeezed thermal covariance in dimensionless quadratures with
+ * vacuum variance 1/2 and [X,P]=i. A pure squeezed vacuum saturates det(V)=1/4.
+ */
+export function calculateSqueezedState(config = {}) {
+  const squeezeDb = config.squeezeDb ?? 6;
+  const thermalPhotons = config.thermalPhotons ?? 0;
+  const angleDeg = config.angleDeg ?? 0;
+  if (![squeezeDb, thermalPhotons, angleDeg].every(Number.isFinite)
+      || squeezeDb < 0 || squeezeDb > 15 || thermalPhotons < 0 || thermalPhotons > 5) {
+    throw new RangeError("Squeezing must be 0–15 dB and thermal occupancy 0–5, with finite angle.");
+  }
+  const r = squeezeDb * Math.LN10 / 20;
+  const thermalScale = thermalPhotons + 0.5;
+  const minVariance = thermalScale * Math.exp(-2 * r);
+  const maxVariance = thermalScale * Math.exp(2 * r);
+  const angleRad = angleDeg * Math.PI / 180;
+  const cosine = Math.cos(angleRad);
+  const sine = Math.sin(angleRad);
+  const varianceXX = minVariance * cosine ** 2 + maxVariance * sine ** 2;
+  const variancePP = minVariance * sine ** 2 + maxVariance * cosine ** 2;
+  const covarianceXP = (minVariance - maxVariance) * sine * cosine;
+  const determinant = varianceXX * variancePP - covarianceXP ** 2;
+  const quadratureAngleDeg = new Float64Array(181);
+  const quadratureVariance = new Float64Array(181);
+  for (let index = 0; index < quadratureAngleDeg.length; index += 1) {
+    const theta = index * Math.PI / 180 - angleRad;
+    quadratureAngleDeg[index] = index;
+    quadratureVariance[index] = minVariance * Math.cos(theta) ** 2 + maxVariance * Math.sin(theta) ** 2;
+  }
+  return {
+    squeezeDb,
+    thermalPhotons,
+    angleDeg,
+    squeezeParameter: r,
+    minVariance,
+    maxVariance,
+    normalizedMinVariance: minVariance / 0.5,
+    normalizedMaxVariance: maxVariance / 0.5,
+    achievedSqueezingDb: -10 * Math.log10(minVariance / 0.5),
+    varianceXX,
+    variancePP,
+    covarianceXP,
+    covarianceDeterminant: determinant,
+    uncertaintyProduct: Math.sqrt(Math.max(0, determinant)),
+    uncertaintyBound: 0.5,
+    quadratureAngleDeg,
+    quadratureVariance
+  };
+}
+
+/**
+ * Two-qubit isotropic state: p|Phi+><Phi+| + (1-p) I/4.
+ * Exact closed-form purity, concurrence and negativity are returned.
+ */
+export function calculateBellMixture(config = {}) {
+  const bellFraction = config.bellFraction ?? 0.8;
+  if (!Number.isFinite(bellFraction) || bellFraction < 0 || bellFraction > 1) {
+    throw new RangeError("Bell-state fraction must be between zero and one.");
+  }
+  const diagonalHigh = (1 + bellFraction) / 4;
+  const diagonalLow = (1 - bellFraction) / 4;
+  const coherence = bellFraction / 2;
+  const densityMatrix = [
+    [diagonalHigh, 0, 0, coherence],
+    [0, diagonalLow, 0, 0],
+    [0, 0, diagonalLow, 0],
+    [coherence, 0, 0, diagonalHigh]
+  ];
+  const purity = (1 + 3 * bellFraction ** 2) / 4;
+  const concurrence = Math.max(0, (3 * bellFraction - 1) / 2);
+  const negativity = Math.max(0, (3 * bellFraction - 1) / 4);
+  const partialTransposeMinimumEigenvalue = (1 - 3 * bellFraction) / 4;
+  return {
+    bellFraction,
+    densityMatrix,
+    purity,
+    concurrence,
+    negativity,
+    partialTransposeMinimumEigenvalue,
+    entangled: bellFraction > 1 / 3 + 1e-12
+  };
+}
