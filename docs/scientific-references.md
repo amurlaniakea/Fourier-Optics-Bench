@@ -15,9 +15,15 @@ This project is an educational numerical model. The references below support the
 
 4. **Golovchenko, J. A., & Levine, E. V. (2026).** “Monochromatic Scalar Waves: Fourier Optics.” Chapter 14 in *Lectures on Classical Electromagnetism*, pp. 204–218. Cambridge University Press. DOI: [10.1017/9781009669399.016](https://doi.org/10.1017/9781009669399.016). A modern account of scalar diffraction, Fresnel and Fraunhofer approximations, and Fourier-plane interpretation.
 
-## Open educational reference
+## Open educational references
 
 5. **Konijnenberg, S., Adam, A. J. L., & Urbach, H. P.** *Interactive Optics — Scalar Diffraction Optics*. TU Delft Open, Chapter 6. [Read the interactive chapter](https://interactivetextbooks.tudelft.nl/interactive-optics/content/Chap6_Diffraction/DiffractiveOptics_2022_01Clean.html). This open textbook derives the connection between aperture functions, Fourier transforms, scalar diffraction, and diffraction gratings. It also discusses the limits of scalar theory and paraxial approximations.
+
+6. **Physics LibreTexts.** “Young’s Double-Slit Experiment,” Section 33.01. [Open educational chapter](https://phys.libretexts.org/Courses/Fresno_City_College/Physics%3A_A_Foundation_for_Scientists_and_Engineers/33%3A_Interference/33.01%3A_Youngs_Double-Slit_Experiment). Derives the small-angle fringe spacing `Δx = λL/d`.
+
+7. **University of Tennessee, Knoxville.** “Single slit diffraction,” Physics 136. [Open lecture notes](https://labs.phys.utk.edu/mbreinig/phys136core/modules/m9/diffraction.html). States the single-slit dark-fringe condition `a sin θ = mλ`, including the first minimum.
+
+8. **Ansys OpticStudio.** “The Fresnel Number,” OpticStudio User Guide. [Technical reference](https://ansyshelp.ansys.com/public/Views/Secured/Zemax/v26102/en/OpticStudio_User_Guide/OpticStudio_Help/topics/The_Fresnel_Number.html). Defines the common scale `Fₙ = A²/(λZ)` for a collimated beam and explains the approximate far-/near-field interpretation around order unity. The simulator uses the slit half-width as `A`.
 
 ## How the references map to the code
 
@@ -27,10 +33,13 @@ This project is an educational numerical model. The references below support the
 | Equally spaced N-slit array | Single-slit envelope multiplied by the array factor | Smith & Hause; TU Delft |
 | Fraunhofer mode | Far-field complex amplitude from the Fourier transform of the aperture | Saleh; Voelz; TU Delft |
 | Fresnel mode | Paraxial transfer function `exp(−i π λ z fₓ²)` | Voelz; Golovchenko & Levine; TU Delft |
+| Live Young fringe spacing | Small-angle relation `Δx ≈ λL/d` | Saleh; TU Delft |
+| First single-slit minimum | `sin(θ₁) = λ/a`, with `θ₁ ≈ λ/a` at small angles | Voelz; TU Delft |
+| Fresnel-number indicator | `Nᶠ = (a/2)²/(λL)`, where `a` is the full slit width | Voelz; Golovchenko & Levine; Ansys OpticStudio |
 
 ## Scope and reproducibility note
 
-The implementation is one-dimensional and scalar. It assumes a monochromatic, coherent plane-wave illumination and ideal, equally spaced apertures. The Fraunhofer view uses the FFT of the sampled aperture. The Fresnel view uses the paraxial spatial-frequency transfer function. Finite sampling, finite computational windows, and paraxial assumptions can affect numerical results; these are teaching approximations rather than a full vector Maxwell solver.
+The implementation is one-dimensional and scalar. It assumes a monochromatic, coherent plane-wave illumination and ideal, equally spaced apertures. The Fraunhofer view uses the FFT of the sampled aperture. The Fresnel view uses the paraxial spatial-frequency transfer function. Finite sampling, finite computational windows, and paraxial assumptions can affect numerical results; these are teaching approximations rather than a full vector Maxwell solver. The displayed fringe spacing is the small-angle far-field estimate. The Fresnel number uses the conventional half-width `a/2` for a slit whose full width is `a`. The interface bands (`Nᶠ < 0.1`, `0.1 ≤ Nᶠ < 1`, and `Nᶠ ≥ 1`) are conservative teaching cues, not strict universal transition criteria; thresholds can vary with aperture geometry and the characteristic dimension convention.
 
 ---
 

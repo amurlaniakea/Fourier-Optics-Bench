@@ -67,6 +67,33 @@ export function fft(realInput, imagInput = new Float64Array(realInput.length), i
   return { real, imag };
 }
 
+/**
+ * Return classroom-scale quantities derived from the current slit experiment.
+ * The fringe spacing uses the small-angle Fraunhofer approximation. The
+ * Fresnel number is a regime indicator, not a sharp boundary.
+ */
+export function calculateTeachingMetrics(config = {}) {
+  const settings = { ...DEFAULT_CONFIG, ...config };
+  const wavelengthM = settings.wavelengthNm * 1e-9;
+  const slitWidthM = settings.slitWidthUm * 1e-6;
+  const slitPeriodM = settings.slitPeriodUm * 1e-6;
+  const distanceM = settings.distanceM;
+  if (!(wavelengthM > 0) || !(slitWidthM > 0) || !(slitPeriodM > 0) || !(distanceM > 0)) {
+    throw new RangeError("Wavelength, slit dimensions and distance must be positive.");
+  }
+  if (!Number.isInteger(settings.slitCount) || settings.slitCount < 1) {
+    throw new RangeError("Slit count must be a positive integer.");
+  }
+  const fringeSpacingMm = settings.slitCount > 1
+    ? wavelengthM * distanceM / slitPeriodM * 1e3
+    : null;
+  const firstMinimumMrad = wavelengthM / slitWidthM * 1e3;
+  // The Fresnel-number convention uses the aperture half-width (a / 2).
+  const fresnelNumber = (slitWidthM / 2) ** 2 / (wavelengthM * distanceM);
+  const regime = fresnelNumber < 0.1 ? "fraunhofer" : fresnelNumber < 1 ? "transition" : "fresnel";
+  return { fringeSpacingMm, firstMinimumMrad, fresnelNumber, regime };
+}
+
 /** Build a one-dimensional binary transmission mask for equally spaced slits. */
 export function createSlitAperture(config = {}) {
   const samples = config.samples ?? DEFAULT_CONFIG.samples;

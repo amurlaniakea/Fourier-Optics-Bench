@@ -22,6 +22,7 @@
     </a>
     <nav class="topnav" aria-label="Main navigation" data-i18n-aria="navLabel">
       <a href="#fundamentos" data-i18n="navTheory">Fundamentos</a>
+      <a href="#experiments" data-i18n="navExperiments">Experimentos</a>
       <a href="https://github.com/amurlaniakea/Fourier-Optics-Bench" target="_blank" rel="noopener noreferrer" data-i18n="navRepository">Código fuente</a>
     </nav>
     <div class="top-actions">
@@ -82,8 +83,8 @@
         </div>
         <div class="control-group">
           <div class="control-label"><label for="distance" data-i18n="distance">Distancia de propagación</label><output id="distance-value" for="distance">1.00 m</output></div>
-          <input id="distance" type="range" min="0.2" max="3" step="0.05" value="1">
-          <div class="range-hints"><span>0.20 m</span><span>3.00 m</span></div>
+          <input id="distance" type="range" min="0.001" max="3" step="0.001" value="1">
+          <div class="range-hints"><span>1 mm</span><span>3.00 m</span></div>
         </div>
         <p id="parameter-warning" class="inline-warning" role="status" hidden></p>
 
@@ -120,6 +121,15 @@
           <section class="panel diagnostic-panel"><div class="diagnostic-heading"><div><p class="panel-index" data-i18n="panelObject">03 — APERTURE</p><h3 data-i18n="apertureTitle">Máscara de apertura</h3></div><span class="mini-number">τ(x)</span></div><canvas id="aperture-canvas" class="mini-canvas" role="img" aria-label="Binary aperture mask" data-i18n-aria="apertureAria"></canvas><p class="mini-caption" data-i18n="apertureCanvas">Apertura binaria, transmisión 0–1</p></section>
           <section class="panel diagnostic-panel"><div class="diagnostic-heading"><div><p class="panel-index" data-i18n="panelSpectrum">04 — SPECTRUM</p><h3 data-i18n="fourierTitle">Plano de Fourier · espectro</h3></div><span class="mini-number">ℱ{τ}</span></div><canvas id="fourier-canvas" class="mini-canvas" role="img" aria-label="Aperture Fourier spectrum" data-i18n-aria="spectrumAria"></canvas><p class="mini-caption" data-i18n="spectrumCanvas">Módulo al cuadrado de la transformada de la apertura</p></section>
         </div>
+
+        <section class="panel metrics-panel" aria-live="polite">
+          <div class="panel-heading metrics-heading"><div><p class="panel-index" data-i18n="panelMetrics">05 — MAGNITUDES</p><h3 data-i18n="metricsTitle">Magnitudes físicas en directo</h3></div><span class="panel-glyph">∑</span></div>
+          <div class="metric-grid">
+            <article class="metric-card metric-fringe"><span data-i18n="fringeMetric">Separación de franjas</span><strong id="metric-fringe">5.32 mm</strong><small id="metric-fringe-note" data-i18n="fringeFormula">Δx ≈ λL / d · doble rendija, campo lejano</small></article>
+            <article class="metric-card metric-angle"><span data-i18n="angleMetric">Primer mínimo de difracción</span><strong id="metric-angle">17.73 mrad</strong><small data-i18n="angleFormula">θ₁ ≈ λ / a · aproximación de ángulo pequeño</small></article>
+            <article class="metric-card metric-fresnel"><span data-i18n="fresnelMetric">Número de Fresnel</span><strong id="metric-fresnel">0.00169</strong><small id="metric-regime-note" data-i18n="regimeFar">Nᶠ pequeño: el campo lejano es una buena guía.</small></article>
+          </div>
+        </section>
       </div>
     </section>
 
@@ -129,6 +139,16 @@
         <article class="concept-card"><span class="concept-icon">◫</span><h3 data-i18n="conceptOneTitle">1 · La apertura</h3><p data-i18n="conceptOneText">La máscara define dónde pasa la onda. Una rendija estrecha contiene un espectro angular amplio; una apertura mayor concentra la energía alrededor del eje.</p></article>
         <article class="concept-card"><span class="concept-icon">∿</span><h3 data-i18n="conceptTwoTitle">2 · La interferencia</h3><p data-i18n="conceptTwoText">Cada rendija aporta una onda coherente. Sus fases se suman y producen máximos y mínimos; al aumentar el número de rendijas, los máximos principales se estrechan.</p></article>
         <article class="concept-card"><span class="concept-icon">ℱ</span><h3 data-i18n="conceptThreeTitle">3 · La transformada</h3><p data-i18n="conceptThreeText">En el régimen de Fraunhofer, el campo lejano reproduce —salvo factores de escala y fase— la transformada de Fourier de la función de apertura.</p></article>
+      </div>
+    </section>
+
+    <section id="experiments" class="learning-section experiment-section">
+      <div class="section-heading"><div><p class="section-kicker" data-i18n="sectionExperiments">06 / LABORATORIO GUIADO</p><h2 data-i18n="experimentsTitle">Cuatro experiencias para investigar</h2><p class="section-intro" data-i18n="experimentsIntro">Carga una experiencia, cambia sus parámetros y formula una predicción antes de observar el resultado.</p></div><span class="section-number">04—07</span></div>
+      <div class="experiment-grid">
+        <article class="experiment-card experiment-cyan"><div class="experiment-top"><span class="experiment-icon">↔</span><span class="experiment-tag" data-i18n="experimentOneTag">DIFRACCIÓN</span></div><h3 data-i18n="experimentOneTitle">El ancho importa</h3><p data-i18n="experimentOneText">Reduce la anchura de una rendija. ¿Se ensancha o se estrecha el máximo central? Relaciona el resultado con el primer mínimo.</p><div class="experiment-question" data-i18n="experimentOneQuestion">Predice: una rendija más estrecha produce una envolvente angular más…</div><button type="button" class="experiment-button" data-lesson="narrow" data-i18n="loadExperiment">Cargar experiencia</button></article>
+        <article class="experiment-card experiment-violet"><div class="experiment-top"><span class="experiment-icon">∿</span><span class="experiment-tag" data-i18n="experimentTwoTag">INTERFERENCIA</span></div><h3 data-i18n="experimentTwoTitle">Experimento de Young</h3><p data-i18n="experimentTwoText">Con dos rendijas, modifica la separación entre ellas. Observa cómo cambia el espaciado de las franjas en la pantalla.</p><div class="experiment-question" data-i18n="experimentTwoQuestion">Predice: al aumentar d, la separación Δx…</div><button type="button" class="experiment-button" data-lesson="young" data-i18n="loadExperiment">Cargar experiencia</button></article>
+        <article class="experiment-card experiment-amber"><div class="experiment-top"><span class="experiment-icon">▥</span><span class="experiment-tag" data-i18n="experimentThreeTag">REDES</span></div><h3 data-i18n="experimentThreeTitle">Más rendijas, máximos más finos</h3><p data-i18n="experimentThreeText">Aumenta el número de rendijas manteniendo el periodo. Compara la anchura de los máximos principales y la estructura entre ellos.</p><div class="experiment-question" data-i18n="experimentThreeQuestion">Predice: al aumentar N, los máximos principales se…</div><button type="button" class="experiment-button" data-lesson="grating" data-i18n="loadExperiment">Cargar experiencia</button></article>
+        <article class="experiment-card experiment-blue"><div class="experiment-top"><span class="experiment-icon">⤢</span><span class="experiment-tag" data-i18n="experimentFourTag">PROPAGACIÓN</span></div><h3 data-i18n="experimentFourTitle">Del campo próximo al lejano</h3><p data-i18n="experimentFourText">Acorta la distancia de propagación y compara el régimen de Fresnel con el de Fraunhofer. Consulta el número de Fresnel como indicador.</p><div class="experiment-question" data-i18n="experimentFourQuestion">Investiga: ¿qué ocurre con Nᶠ al reducir la distancia?</div><button type="button" class="experiment-button" data-lesson="fresnel" data-i18n="loadExperiment">Cargar experiencia</button></article>
       </div>
     </section>
 

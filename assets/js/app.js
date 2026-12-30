@@ -2,7 +2,7 @@
  * Copyright (C) 2026 Pedro Sordo Martínez <amurlaniakea@gmail.com>
  */
 
-import { DEFAULT_CONFIG, simulate } from "./optics.js";
+import { DEFAULT_CONFIG, calculateTeachingMetrics, simulate } from "./optics.js";
 import { TRANSLATIONS, translate } from "./i18n.js";
 
 const state = {
@@ -57,12 +57,24 @@ function updateValues() {
   element("slit-width-value").textContent = `${state.slitWidthUm} µm`;
   element("slit-period-value").textContent = `${state.slitPeriodUm} µm`;
   element("slit-count-value").textContent = `${state.slitCount} ${currentText("unitsSlits")}`;
-  element("distance-value").textContent = `${state.distanceM.toFixed(2)} m`;
+  const distanceLabel = state.distanceM < 0.01
+    ? `${(state.distanceM * 1000).toFixed(0)} mm`
+    : state.distanceM < 1
+      ? `${(state.distanceM * 100).toFixed(1)} cm`
+      : `${state.distanceM.toFixed(2)} m`;
+  element("distance-value").textContent = distanceLabel;
   const overlap = state.slitCount > 1 && state.slitPeriodUm < state.slitWidthUm;
   controls.warning.hidden = !overlap;
   controls.warning.textContent = currentText("overlapWarning");
   controls.modelNote.textContent = currentText(state.mode === "fresnel" ? "noteNear" : "noteFar");
   element("model-name").textContent = currentText(state.mode === "fresnel" ? "modelNear" : "modelFar");
+  const metrics = calculateTeachingMetrics(state);
+  element("metric-fringe").textContent = metrics.fringeSpacingMm === null ? "—" : `${metrics.fringeSpacingMm.toFixed(2)} mm`;
+  element("metric-fringe-note").textContent = currentText(state.slitCount > 1 ? "fringeFormula" : "fringeSingle");
+  element("metric-angle").textContent = `${metrics.firstMinimumMrad.toFixed(2)} mrad`;
+  element("metric-fresnel").textContent = metrics.fresnelNumber.toFixed(4);
+  const regimeKey = metrics.regime === "fraunhofer" ? "regimeFar" : metrics.regime === "transition" ? "regimeTransition" : "regimeNear";
+  element("metric-regime-note").textContent = currentText(regimeKey);
 }
 
 function canvasContext(canvas) {
@@ -85,7 +97,7 @@ function themeColor(variable) {
 
 function drawLine(canvas, xValues, yValues, options = {}) {
   const { context: ctx, width, height } = canvasContext(canvas);
-  const left = 54;
+  const left = 62;
   const right = 18;
   const top = 14;
   const bottom = options.xLabel ? 40 : 24;
@@ -100,7 +112,7 @@ function drawLine(canvas, xValues, yValues, options = {}) {
   ctx.fillRect(0, 0, width, height);
   ctx.strokeStyle = themeColor("--grid");
   ctx.lineWidth = 1;
-  ctx.font = "10px system-ui, sans-serif";
+  ctx.font = "12px system-ui, sans-serif";
   ctx.fillStyle = themeColor("--muted");
   for (let tick = 0; tick <= 4; tick += 1) {
     const y = top + plotHeight * tick / 4;
@@ -114,8 +126,12 @@ function drawLine(canvas, xValues, yValues, options = {}) {
     const label = (xMin + (xMax - xMin) * tick / 4).toFixed(options.xDecimals ?? 1);
     ctx.fillText(label, x - 11, height - 19);
   }
-  ctx.strokeStyle = "#39d6c3";
-  ctx.lineWidth = 2;
+  const lineGradient = ctx.createLinearGradient(left, 0, width - right, 0);
+  lineGradient.addColorStop(0, themeColor("--accent"));
+  lineGradient.addColorStop(0.55, themeColor("--blue"));
+  lineGradient.addColorStop(1, themeColor("--violet"));
+  ctx.strokeStyle = lineGradient;
+  ctx.lineWidth = 2.5;
   ctx.lineJoin = "round";
   ctx.beginPath();
   let drawing = false;
@@ -131,13 +147,32 @@ function drawLine(canvas, xValues, yValues, options = {}) {
   if (options.xLabel) {
     ctx.fillStyle = themeColor("--muted");
     ctx.textAlign = "center";
-    ctx.font = "11px system-ui, sans-serif";
+    ctx.font = "13px system-ui, sans-serif";
     ctx.fillText(options.xLabel, left + plotWidth / 2, height - 3);
     ctx.textAlign = "start";
   }
   ctx.fillStyle = themeColor("--muted");
-  ctx.font = "10px system-ui, sans-serif";
+  ctx.font = "12px system-ui, sans-serif";
   ctx.fillText(options.yLabel ?? currentText("axisIntensity"), 8, 11);
+}
+
+function screenColor(value) {
+  const stops = [
+    [0.00, [13, 17, 47]],
+    [0.28, [42, 67, 151]],
+    [0.58, [34, 171, 203]],
+    [0.82, [244, 184, 82]],
+    [1.00, [255, 247, 218]]
+  ];
+  for (let index = 1; index < stops.length; index += 1) {
+    const [upperPoint, upperColor] = stops[index];
+    const [lowerPoint, lowerColor] = stops[index - 1];
+    if (value <= upperPoint) {
+      const mix = (value - lowerPoint) / (upperPoint - lowerPoint);
+      return lowerColor.map((channel, channelIndex) => Math.round(channel + (upperColor[channelIndex] - channel) * mix));
+    }
+  }
+  return stops.at(-1)[1];
 }
 
 function drawScreen(canvas, xValues, yValues, xMin, xMax) {
@@ -163,13 +198,13 @@ function drawScreen(canvas, xValues, yValues, xMin, xMax) {
   }
   for (let col = 0; col < columns; col += 1) {
     const value = visibleMaximum > 0 ? Math.pow(intensities[col] / visibleMaximum, 0.38) : 0;
-    const glow = Math.round(8 + 235 * value);
+    const color = screenColor(value);
     for (let row = 0; row < rows; row += 1) {
       const vertical = 0.78 + 0.22 * Math.cos((row / rows - 0.5) * Math.PI);
       const offset = (row * columns + col) * 4;
-      pixels.data[offset] = Math.round(glow * 0.22 * vertical);
-      pixels.data[offset + 1] = Math.round(glow * 0.78 * vertical);
-      pixels.data[offset + 2] = Math.round(glow * vertical);
+      pixels.data[offset] = Math.round(color[0] * vertical);
+      pixels.data[offset + 1] = Math.round(color[1] * vertical);
+      pixels.data[offset + 2] = Math.round(color[2] * vertical);
       pixels.data[offset + 3] = 255;
     }
   }
@@ -193,8 +228,8 @@ function drawAperture(canvas, aperture) {
     ctx.fillRect(col, height * 0.22, 1.5, height * 0.56);
   }
   ctx.fillStyle = "#91a7bb";
-  ctx.font = "10px system-ui, sans-serif";
-  ctx.fillText("0", 8, 13);
+  ctx.font = "12px system-ui, sans-serif";
+  ctx.fillText("0", 8, 15);
   ctx.fillText("x", width - 15, 13);
 }
 
@@ -246,6 +281,26 @@ function setPreset(name) {
   drawAll();
 }
 
+function setLesson(name) {
+  const lessons = {
+    narrow: { wavelengthNm: 532, slitWidthUm: 12, slitPeriodUm: 100, slitCount: 1, distanceM: 1, mode: "fraunhofer" },
+    young: { wavelengthNm: 532, slitWidthUm: 22, slitPeriodUm: 150, slitCount: 2, distanceM: 1.5, mode: "fraunhofer" },
+    grating: { wavelengthNm: 532, slitWidthUm: 8, slitPeriodUm: 60, slitCount: 10, distanceM: 1.5, mode: "fraunhofer" },
+    fresnel: { wavelengthNm: 532, slitWidthUm: 80, slitPeriodUm: 120, slitCount: 2, distanceM: 0.001, mode: "fresnel" }
+  };
+  const lesson = lessons[name];
+  if (!lesson) return;
+  Object.assign(state, lesson);
+  controls.wavelength.value = state.wavelengthNm;
+  controls.slitWidth.value = state.slitWidthUm;
+  controls.slitPeriod.value = state.slitPeriodUm;
+  controls.slitCount.value = state.slitCount;
+  controls.distance.value = state.distanceM;
+  controls.mode.value = state.mode;
+  drawAll();
+  document.getElementById("top").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
 function reset() {
   Object.assign(state, DEFAULT_CONFIG);
   controls.wavelength.value = state.wavelengthNm;
@@ -277,6 +332,9 @@ controls.theme.addEventListener("click", () => setTheme(state.theme === "dark" ?
 controls.reset.addEventListener("click", reset);
 document.querySelectorAll("[data-preset]").forEach((button) => {
   button.addEventListener("click", () => setPreset(button.dataset.preset));
+});
+document.querySelectorAll("[data-lesson]").forEach((button) => {
+  button.addEventListener("click", () => setLesson(button.dataset.lesson));
 });
 window.addEventListener("resize", () => window.requestAnimationFrame(drawAll));
 

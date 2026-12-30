@@ -11,11 +11,13 @@
   --line: rgba(144, 174, 201, .16);
   --grid: rgba(155, 184, 209, .13);
   --text: #e8f1f8;
-  --muted: #91a6b9;
-  --subtle: #60778d;
+  --muted: #a9bdcf;
+  --subtle: #8299ae;
   --accent: #52ddcc;
   --accent-strong: #27c7b5;
-  --blue: #70b9ee;
+  --blue: #75bfff;
+  --violet: #b7a0f4;
+  --amber: #f2bf70;
   --warning: #f0bf74;
   --shadow: 0 24px 70px rgba(0, 0, 0, .22);
   font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
@@ -32,11 +34,13 @@
   --line: rgba(51, 78, 101, .16);
   --grid: rgba(51, 78, 101, .12);
   --text: #142a3d;
-  --muted: #5d7183;
-  --subtle: #7d8f9e;
+  --muted: #526a7e;
+  --subtle: #657d90;
   --accent: #008f83;
   --accent-strong: #007b70;
-  --blue: #287eaf;
+  --blue: #247eae;
+  --violet: #7354b8;
+  --amber: #9a641b;
   --warning: #946019;
   --shadow: 0 18px 48px rgba(31, 57, 78, .08);
 }
@@ -204,3 +208,85 @@ input[type="range"] { display: block; width: 100%; height: 4px; accent-color: va
   .footer-main, .footer-bottom { align-items: flex-start; flex-direction: column; gap: 10px; }.footer-motto { text-align: left; margin: 3px 0; }.site-footer { padding: 21px 18px; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; } }
+
+/* Readability pass: lift compact labels by roughly 1–2 pt and strengthen contrast. */
+body { font-size: 16px; line-height: 1.65; }
+.topnav { font-size: 14px; }
+.brand-copy strong { font-size: 14px; }
+.brand-copy small { font-size: 10px; }
+.language-select, .icon-button, .mode-select { font-size: 13px; }
+.eyebrow, .section-kicker { font-size: 11px; }
+.panel-index { font-size: 10px; }
+.hero-description { font-size: 16px; }
+.hero-tag { font-size: 11px; }
+.lab-heading p:not(.section-kicker) { font-size: 14px; }
+.live-state { font-size: 11px; }
+.panel-heading h3 { font-size: 17px; }
+.control-label label, .control-label-text { font-size: 13px; }
+.control-label output { font-size: 13px; }
+.range-hints { font-size: 11px; }
+.inline-warning { font-size: 12px; line-height: 1.55; }
+.preset-label { font-size: 12px; }
+.preset-button { font-size: 12px; min-height: 42px; padding: 9px; }
+.reset-button { font-size: 12px; padding: 11px; }
+.panel-subtitle { font-size: 12px; line-height: 1.55; }
+.detector-status { font-size: 10px; }
+.screen-label { font-size: 10px; }
+.legend-row { font-size: 11px; }
+.chart-heading h4 { font-size: 14px; }
+.chart-heading span { font-size: 11px; }
+.model-note { font-size: 12px; }
+.diagnostic-heading h3 { font-size: 14px; }
+.mini-caption { font-size: 11px; line-height: 1.5; }
+.concept-card h3 { font-size: 16px; }
+.concept-card p { font-size: 13px; line-height: 1.7; }
+.theory-panel > p:not(.panel-index) { font-size: 13px; line-height: 1.75; }
+.formula-footnote { font-size: 11px !important; }
+.reference-callout p { font-size: 11px; }
+.reference-callout p strong { font-size: 12px; }
+.footer-brand strong { font-size: 12px; }
+.footer-brand small { font-size: 11px; }
+.footer-motto { font-size: 12px; }
+.footer-bottom { font-size: 11px; }
+
+/* Live physics dashboard */
+.metrics-panel { padding: 20px; }
+.metrics-heading { align-items: center; margin-bottom: 15px; }
+.metric-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 11px; }
+.metric-card { min-width: 0; display: flex; flex-direction: column; gap: 8px; padding: 14px; border: 1px solid var(--line); border-top: 3px solid var(--metric-accent, var(--accent)); border-radius: 9px; background: var(--panel-raised); }
+.metric-card > span { color: var(--muted); font-size: 12px; line-height: 1.45; }
+.metric-card strong { color: var(--metric-accent, var(--accent)); font-size: clamp(20px, 2vw, 27px); line-height: 1.15; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.metric-card small { color: var(--subtle); font-size: 11px; line-height: 1.5; }
+.metric-fringe { --metric-accent: var(--accent); }
+.metric-angle { --metric-accent: var(--violet); }
+.metric-fresnel { --metric-accent: var(--amber); }
+
+/* Guided experiments */
+.section-intro { max-width: 780px; margin: 8px 0 0; color: var(--muted); font-size: 14px; line-height: 1.65; }
+.experiment-section { padding-top: 58px; }
+.experiment-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 15px; }
+.experiment-card { --lesson-accent: var(--accent); position: relative; display: flex; flex-direction: column; min-width: 0; padding: 21px; overflow: hidden; border: 1px solid var(--line); border-left: 4px solid var(--lesson-accent); border-radius: 12px; background: linear-gradient(145deg, var(--panel-raised), var(--panel)); box-shadow: var(--shadow); }
+.experiment-card::after { content: ""; position: absolute; width: 120px; height: 120px; right: -58px; top: -62px; border: 1px solid color-mix(in srgb, var(--lesson-accent) 24%, transparent); border-radius: 50%; box-shadow: 0 0 0 14px color-mix(in srgb, var(--lesson-accent) 5%, transparent), 0 0 0 29px color-mix(in srgb, var(--lesson-accent) 4%, transparent); pointer-events: none; }
+.experiment-cyan { --lesson-accent: var(--accent); }
+.experiment-violet { --lesson-accent: var(--violet); }
+.experiment-amber { --lesson-accent: var(--amber); }
+.experiment-blue { --lesson-accent: var(--blue); }
+.experiment-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.experiment-icon { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 10px; color: var(--lesson-accent); background: color-mix(in srgb, var(--lesson-accent) 13%, transparent); font-size: 24px; }
+.experiment-tag { color: var(--lesson-accent); font-size: 10px; font-weight: 800; letter-spacing: .13em; }
+.experiment-card h3 { margin: 15px 0 8px; font-size: 18px; line-height: 1.3; }
+.experiment-card p { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.7; }
+.experiment-question { margin-top: 14px; padding: 11px 12px; border-radius: 8px; background: color-mix(in srgb, var(--lesson-accent) 8%, var(--panel)); color: var(--text); font-size: 12px; line-height: 1.55; }
+.experiment-button { align-self: flex-start; margin-top: 15px; padding: 10px 13px; border: 1px solid color-mix(in srgb, var(--lesson-accent) 45%, var(--line)); border-radius: 8px; color: var(--lesson-accent); background: color-mix(in srgb, var(--lesson-accent) 9%, var(--panel)); font-size: 12px; font-weight: 750; transition: transform .2s, background .2s; }
+.experiment-button:hover { transform: translateY(-1px); background: color-mix(in srgb, var(--lesson-accent) 16%, var(--panel)); }
+
+@media (max-width: 900px) {
+  .metric-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 760px) {
+  .hero-description { font-size: 15px; }
+  .diagnostic-heading h3 { font-size: 13px; }
+  .experiment-grid { grid-template-columns: 1fr; }
+  .experiment-card h3 { font-size: 17px; }
+  .metrics-panel { padding: 16px; }
+}

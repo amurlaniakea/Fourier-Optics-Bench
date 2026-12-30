@@ -5,7 +5,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-import { fft, createSlitAperture, fraunhoferIntensity, simulate, DEFAULT_CONFIG } from "../assets/js/optics.js";
+import { fft, createSlitAperture, fraunhoferIntensity, calculateTeachingMetrics, simulate, DEFAULT_CONFIG } from "../assets/js/optics.js";
 import { TRANSLATIONS, translate } from "../assets/js/i18n.js";
 
 const ROOT = new URL("../", import.meta.url);
@@ -45,6 +45,35 @@ test("single-slit first diffraction zero is reproduced by the analytic model", (
   assert.ok(value < 1e-25);
 });
 
+
+test("teaching metrics reproduce fringe spacing, first minimum and Fresnel number", () => {
+  const metrics = calculateTeachingMetrics({
+    wavelengthNm: 500,
+    slitWidthUm: 25,
+    slitPeriodUm: 100,
+    slitCount: 2,
+    distanceM: 2
+  });
+  assert.ok(Math.abs(metrics.fringeSpacingMm - 10) < 1e-12);
+  assert.ok(Math.abs(metrics.firstMinimumMrad - 20) < 1e-12);
+  assert.ok(Math.abs(metrics.fresnelNumber - 0.00015625) < 1e-12);
+  assert.equal(metrics.regime, "fraunhofer");
+});
+
+test("fringe spacing is unavailable for a single slit and Fresnel regimes are classified", () => {
+  const single = calculateTeachingMetrics({ ...DEFAULT_CONFIG, slitCount: 1 });
+  assert.equal(single.fringeSpacingMm, null);
+  const near = calculateTeachingMetrics({ ...DEFAULT_CONFIG, distanceM: 0.00025 });
+  assert.equal(near.regime, "fresnel");
+  const transition = calculateTeachingMetrics({ ...DEFAULT_CONFIG, distanceM: 0.001 });
+  assert.equal(transition.regime, "transition");
+});
+
+test("teaching metrics reject non-physical dimensions", () => {
+  assert.throws(() => calculateTeachingMetrics({ ...DEFAULT_CONFIG, wavelengthNm: 0 }), /must be positive/i);
+  assert.throws(() => calculateTeachingMetrics({ ...DEFAULT_CONFIG, slitCount: 0 }), /positive integer/i);
+});
+
 test("aperture mask contains transmitted samples and has the configured dimensions", () => {
   const aperture = createSlitAperture({ samples: 1024, sampleSpacingUm: 1, slitWidthUm: 12, slitPeriodUm: 80, slitCount: 3 });
   assert.equal(aperture.real.length, 1024);
@@ -70,6 +99,8 @@ test("translation dictionaries provide the core interface in Spanish, French and
     assert.ok(TRANSLATIONS[language].benchTitle.length > 0);
     assert.ok(TRANSLATIONS[language].slitCount.length > 0);
     assert.ok(TRANSLATIONS[language].limitationsText.length > 0);
+    assert.ok(TRANSLATIONS[language].experimentsTitle.length > 0);
+    assert.ok(TRANSLATIONS[language].regimeTransition.length > 0);
     assert.ok(TRANSLATIONS[language].footerBy.includes("Pedro Sordo Martínez"));
   }
   assert.equal(translate("unknown", "benchTitle"), TRANSLATIONS.es.benchTitle);
@@ -102,6 +133,33 @@ test("every interface translation key is present in all three languages", async 
   for (const language of ["es", "fr", "en"]) {
     for (const key of keys) assert.ok(Object.hasOwn(TRANSLATIONS[language], key), `${language} is missing ${key}`);
   }
+});
+
+
+test("guided science modules and live metrics are present in the interface", async () => {
+  const html = await readFile(new URL("index.html", ROOT), "utf8");
+  assert.match(html, /id="experiments"/);
+  assert.match(html, /id="metric-fringe"/);
+  assert.match(html, /id="metric-angle"/);
+  assert.match(html, /id="metric-fresnel"/);
+  assert.match(html, /id="distance" type="range" min="0\.001"/);
+  for (const lesson of ["narrow", "young", "grating", "fresnel"]) {
+    assert.match(html, new RegExp(`data-lesson="${lesson}"`));
+  }
+  const app = await readFile(new URL("assets/js/app.js", ROOT), "utf8");
+  assert.match(app, /calculateTeachingMetrics/);
+  assert.match(app, /data-lesson/);
+});
+
+
+test("readability pass increases compact labels and scientific plot text", async () => {
+  const styles = await readFile(new URL("assets/css/styles.css", ROOT), "utf8");
+  const app = await readFile(new URL("assets/js/app.js", ROOT), "utf8");
+  assert.match(styles, /\.control-label label, \.control-label-text \{ font-size: 13px;/);
+  assert.match(styles, /\.concept-card p \{ font-size: 13px;/);
+  assert.match(styles, /--violet:/);
+  assert.match(styles, /--amber:/);
+  assert.match(app, /ctx\.font = "12px system-ui, sans-serif"/);
 });
 
 test("package metadata and Pages workflow use the zero-dependency deployment contract", async () => {
