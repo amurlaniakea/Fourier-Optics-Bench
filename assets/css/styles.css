@@ -366,3 +366,22 @@ body { font-size: 16px; line-height: 1.65; }
   .physics-module { padding: 16px; }
   .physics-chart { height: 205px; }
 }
+
+/* v0.5.0 — digital holography, grating spectroscopy and Gaussian beams. */
+.advanced-science-grid .physics-module { min-width: 0; }
+.physics-holography { grid-column: 1 / -1; --module-accent: var(--violet); }
+.physics-spectrometer { --module-accent: var(--amber); }
+.physics-gaussian { --module-accent: var(--blue); }
+.advanced-map-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.advanced-map-grid .module-visual { min-width: 0; margin-top: 0; padding: 9px; }
+.map-canvas { display: block; width: 100%; aspect-ratio: 1; border: 1px solid var(--line); border-radius: 7px; background: #07101b; image-rendering: pixelated; }
+.compact-chart { height: 175px; }
+@media (max-width: 1050px) {
+  .advanced-map-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 760px) {
+  .physics-holography { grid-column: auto; }
+  .advanced-map-grid { grid-template-columns: 1fr; }
+  .advanced-map-grid .module-visual { padding: 11px; }
+  .map-canvas { max-height: 260px; }
+}

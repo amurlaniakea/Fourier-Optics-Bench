@@ -2,7 +2,7 @@
  * Copyright (C) 2026 Pedro Sordo Martínez <amurlaniakea@gmail.com>
  */
 
-import { DEFAULT_CONFIG, calculateTeachingMetrics, simulate, simulateFourier2D, airyIntensityNormalized, calculateRayleigh, calculateMichelson, simulateMichelsonProfile, calculateFabryPerot, simulateFabryPerotSpectrum, calculatePolarization } from "./optics.js";
+import { DEFAULT_CONFIG, calculateTeachingMetrics, simulate, simulateFourier2D, airyIntensityNormalized, calculateRayleigh, calculateMichelson, simulateMichelsonProfile, calculateFabryPerot, simulateFabryPerotSpectrum, calculatePolarization, simulateDigitalHologram, calculateGratingSpectrometer, calculateGaussianBeam } from "./optics.js";
 import { TRANSLATIONS, translate } from "./i18n.js";
 
 const state = {
@@ -67,6 +67,33 @@ const polarizationControls = {
   axisAngleValue: element("pol-axis-angle-value"),
   analyzerAngle: element("pol-analyzer-angle"),
   analyzerAngleValue: element("pol-analyzer-angle-value")
+};
+
+const holographyControls = {
+  shape: element("holo-object"),
+  carrier: element("holo-carrier"),
+  carrierValue: element("holo-carrier-value"),
+  phase: element("holo-phase"),
+  phaseValue: element("holo-phase-value")
+};
+
+const spectrometerControls = {
+  density: element("spec-density"),
+  densityValue: element("spec-density-value"),
+  grooves: element("spec-grooves"),
+  groovesValue: element("spec-grooves-value"),
+  separation: element("spec-separation"),
+  separationValue: element("spec-separation-value"),
+  order: element("spec-order")
+};
+
+const gaussianControls = {
+  waist: element("gauss-waist"),
+  waistValue: element("gauss-waist-value"),
+  distance: element("gauss-distance"),
+  distanceValue: element("gauss-distance-value"),
+  m2: element("gauss-m2"),
+  m2Value: element("gauss-m2-value")
 };
 
 function currentText(key) {
@@ -288,6 +315,16 @@ function drawScalarMap(canvas, data, size, mode = "intensity") {
       let color;
       if (mode === "aperture") {
         color = value > 0.5 ? [94, 234, 212] : background;
+      } else if (mode === "phase") {
+        const hue = ((value + Math.PI) / (2 * Math.PI) * 6 + 6) % 6;
+        const sector = Math.floor(hue);
+        const fraction = hue - sector;
+        const low = 46;
+        const high = 238;
+        const rising = Math.round(low + (high - low) * fraction);
+        const falling = Math.round(high - (high - low) * fraction);
+        const colors = [[high, rising, low], [falling, high, low], [low, high, rising], [low, falling, high], [rising, low, high], [high, low, falling]];
+        color = colors[sector];
       } else {
         const mapped = mode === "spectrum"
           ? Math.log1p(value * 12000) / Math.log1p(12000)
@@ -515,6 +552,91 @@ function drawPolarization() {
   drawPolarizationEllipse(element("polarization-canvas"), result);
 }
 
+function drawDigitalHolography() {
+  const carrierBins = Number(holographyControls.carrier.value);
+  const phaseDeg = Number(holographyControls.phase.value);
+  const result = simulateDigitalHologram({
+    samples: 128,
+    shape: holographyControls.shape.value,
+    carrierBins,
+    filterRadiusBins: 10,
+    referencePhaseDeg: phaseDeg
+  });
+  holographyControls.carrierValue.textContent = `${carrierBins} bins`;
+  holographyControls.phaseValue.textContent = `${phaseDeg}°`;
+  element("holo-sideband-value").textContent = `${result.retainedBins} bins`;
+  drawScalarMap(element("holo-object-canvas"), result.objectAmplitude, result.width, "aperture");
+  drawScalarMap(element("holo-recording-canvas"), result.hologramIntensity, result.width, "intensity");
+  drawScalarMap(element("holo-reconstruction-canvas"), result.reconstructedPhase, result.width, "phase");
+}
+
+function drawSpectrometer() {
+  const density = Number(spectrometerControls.density.value);
+  const grooves = Number(spectrometerControls.grooves.value);
+  const separation = Number(spectrometerControls.separation.value);
+  const order = Number(spectrometerControls.order.value);
+  const result = calculateGratingSpectrometer({
+    wavelengthNm: state.wavelengthNm,
+    groovesPerMm: density,
+    illuminatedGrooves: grooves,
+    lineSeparationNm: separation,
+    order
+  });
+  spectrometerControls.densityValue.textContent = `${density} lines/mm`;
+  spectrometerControls.groovesValue.textContent = String(grooves);
+  spectrometerControls.separationValue.textContent = `${separation.toFixed(2)} nm`;
+  element("spec-angle-value").textContent = `${result.centralAngleDeg.toFixed(2)}°`;
+  element("spec-resolution-value").textContent = `${result.minimumSeparationNm.toFixed(3)} nm`;
+  element("spec-status-value").textContent = currentText(result.resolved ? "specResolved" : "specUnresolved");
+  drawLine(element("spectrometer-canvas"), result.wavelengthAxisNm, result.intensity, {
+    xMin: result.wavelengthAxisNm[0],
+    xMax: result.wavelengthAxisNm.at(-1),
+    yMin: 0,
+    yMax: 1,
+    xLabel: currentText("spectrometerAxis"),
+    yLabel: currentText("axisIntensity"),
+    xDecimals: 3
+  });
+}
+
+function drawGaussianBeam() {
+  const waist = Number(gaussianControls.waist.value);
+  const distance = Number(gaussianControls.distance.value);
+  const m2 = Number(gaussianControls.m2.value);
+  const result = calculateGaussianBeam({ wavelengthNm: state.wavelengthNm, waistUm: waist, zMm: distance, m2 });
+  gaussianControls.waistValue.textContent = `${waist} µm`;
+  gaussianControls.distanceValue.textContent = `${distance} mm`;
+  gaussianControls.m2Value.textContent = m2.toFixed(1);
+  element("gauss-rayleigh-value").textContent = `${result.rayleighRangeMm.toFixed(2)} mm`;
+  element("gauss-divergence-value").textContent = `${result.divergenceMrad.toFixed(2)} mrad`;
+  element("gauss-radius-value").textContent = `${result.beamRadiusUm.toFixed(1)} µm`;
+  const radiusMaximum = Math.max(...result.propagationRadiusUm) * 1.08;
+  drawLine(element("gaussian-beam-canvas"), result.propagationZMm, result.propagationRadiusUm, {
+    xMin: result.propagationZMm[0],
+    xMax: result.propagationZMm.at(-1),
+    yMin: 0,
+    yMax: radiusMaximum,
+    xLabel: currentText("gaussianDistanceAxis"),
+    yLabel: currentText("gaussianRadiusAxis"),
+    xDecimals: 1
+  });
+  drawLine(element("gaussian-profile-canvas"), result.radialPositionUm, result.radialIntensity, {
+    xMin: result.radialPositionUm[0],
+    xMax: result.radialPositionUm.at(-1),
+    yMin: 0,
+    yMax: 1,
+    xLabel: currentText("gaussianRadialAxis"),
+    yLabel: currentText("axisIntensity"),
+    xDecimals: 0
+  });
+}
+
+function drawAdvancedOptics() {
+  drawDigitalHolography();
+  drawSpectrometer();
+  drawGaussianBeam();
+}
+
 function drawInterferometry() {
   drawMichelson();
   drawFabryPerot();
@@ -586,6 +708,7 @@ function setLesson(name) {
   controls.distance.value = state.distanceM;
   controls.mode.value = state.mode;
   drawAll();
+  drawAdvancedOptics();
   document.getElementById("top").scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
@@ -600,6 +723,7 @@ function reset() {
   drawAll();
   drawRayleigh();
   drawInterferometry();
+  drawAdvancedOptics();
 }
 
 function setLanguage(language) {
@@ -609,6 +733,7 @@ function setLanguage(language) {
   drawFourier2D();
   drawRayleigh();
   drawInterferometry();
+  drawAdvancedOptics();
 }
 
 function setTheme(theme) {
@@ -619,12 +744,13 @@ function setTheme(theme) {
   drawFourier2D();
   drawRayleigh();
   drawInterferometry();
+  drawAdvancedOptics();
 }
 
 [controls.wavelength, controls.slitWidth, controls.slitPeriod, controls.slitCount, controls.distance, controls.mode]
   .forEach((control) => control.addEventListener("input", drawAll));
 controls.language.addEventListener("change", (event) => setLanguage(event.target.value));
-controls.wavelength.addEventListener("input", () => { drawRayleigh(); drawMichelson(); drawFabryPerot(); });
+controls.wavelength.addEventListener("input", () => { drawRayleigh(); drawMichelson(); drawFabryPerot(); drawAdvancedOptics(); });
 [fourierControls.shape, fourierControls.filter, fourierControls.cutoff].forEach((control) => {
   control.addEventListener("input", drawFourier2D);
   control.addEventListener("change", drawFourier2D);
@@ -643,16 +769,29 @@ controls.reset.addEventListener("click", reset);
 [polarizationControls.inputAngle, polarizationControls.axisAngle, polarizationControls.analyzerAngle]
   .forEach((control) => control.addEventListener("input", drawPolarization));
 polarizationControls.waveplate.addEventListener("change", drawPolarization);
+[holographyControls.shape, holographyControls.carrier, holographyControls.phase].forEach((control) => {
+  control.addEventListener("input", drawDigitalHolography);
+  control.addEventListener("change", drawDigitalHolography);
+});
+[spectrometerControls.density, spectrometerControls.grooves, spectrometerControls.separation, spectrometerControls.order]
+  .forEach((control) => {
+    control.addEventListener("input", drawSpectrometer);
+    control.addEventListener("change", drawSpectrometer);
+  });
+[gaussianControls.waist, gaussianControls.distance, gaussianControls.m2].forEach((control) => {
+  control.addEventListener("input", drawGaussianBeam);
+});
 document.querySelectorAll("[data-preset]").forEach((button) => {
   button.addEventListener("click", () => setPreset(button.dataset.preset));
 });
 document.querySelectorAll("[data-lesson]").forEach((button) => {
   button.addEventListener("click", () => setLesson(button.dataset.lesson));
 });
-window.addEventListener("resize", () => window.requestAnimationFrame(() => { drawAll(); drawFourier2D(); drawRayleigh(); drawInterferometry(); }));
+window.addEventListener("resize", () => window.requestAnimationFrame(() => { drawAll(); drawFourier2D(); drawRayleigh(); drawInterferometry(); drawAdvancedOptics(); }));
 
 applyTranslations();
 drawAll();
 drawFourier2D();
 drawRayleigh();
 drawInterferometry();
+drawAdvancedOptics();

@@ -3,7 +3,7 @@
 
 # Fourier-Optics-Bench
 
-**Interactive optics teaching laboratory** · Diffraction · Interference · Fourier optics · Interferometry · Polarization
+**Interactive optics teaching laboratory** · Diffraction · Interference · Fourier optics · Interferometry · Polarization · Digital holography · Spectroscopy · Gaussian beams
 
 [Open the live GitHub Pages site](https://amurlaniakea.github.io/Fourier-Optics-Bench/) · [Source code](https://github.com/amurlaniakea/Fourier-Optics-Bench) · [Scientific references](docs/scientific-references.md)
 
@@ -15,23 +15,18 @@ Created by **Pedro Sordo Martínez** (`amurlaniakea`, `amurlaniakea@gmail.com`).
 
 ### Qué es
 
-Fourier-Optics-Bench es un banco óptico virtual para docencia. Permite cambiar en tiempo real la longitud de onda, la anchura y el periodo de las rendijas, su número y la distancia de propagación. La interfaz compara el régimen de Fraunhofer con una propagación escalar paraxial de Fresnel y muestra la apertura, el patrón sobre la pantalla, el perfil de irradiancia y el espectro de Fourier.
+Fourier-Optics-Bench es un laboratorio virtual de óptica física para docencia. Reúne experimentos de difracción e interferencia, transformadas de Fourier 1D/2D, propagación de Fresnel, resolución de Rayleigh, interferometría, polarización, holografía digital, espectroscopia con redes y haces Gaussianos. Los controles recalculan los modelos en el navegador, sin servicios externos.
 
-### Qué puedes investigar
+### Módulos educativos
 
-- **Rendija simple:** envolvente de difracción sinc².
-- **Doble rendija:** modulación por interferencia y separación de franjas.
-- **Red de difracción:** aumento del número de rendijas y estrechamiento de los máximos principales.
-- **Óptica de Fourier:** relación entre la función de apertura y su distribución angular en el campo lejano.
-- **Propagación de Fresnel:** evolución paraxial del campo a distancia finita mediante una función de transferencia en frecuencia espacial.
-- **Laboratorio guiado:** cuatro prácticas cargables sobre anchura de rendija, interferencia de Young, redes de difracción y transición de Fresnel a Fraunhofer.
-- **Magnitudes en directo:** separación aproximada de franjas, posición angular del primer mínimo y número de Fresnel, recalculados al cambiar los controles.
-- **Aperturas 2D:** máscaras circulares, cuadradas, rectangulares y hexagonales, con espectros de Fraunhofer calculados mediante FFT 2D y pistas de observación para cada geometría.
-- **Filtrado espacial 4f:** filtros pasa-bajos, pasa-altos y paso de banda aplicados al campo complejo en el plano de Fourier; se muestra la reconstrucción.
-- **Disco de Airy y Rayleigh:** patrón de una abertura circular, perfil de dos fuentes puntuales y límite angular `θᵣ ≈ 1,22 λ / D`.
-- **Interferómetro de Michelson:** diferencia de camino óptico `Δ(OPL) = 2 n Δx`, ciclos de franja e intensidad ideal en una salida.
-- **Interferómetro Fabry–Pérot:** función de Airy, transmisión resonante, fineza ideal aproximada y rango espectral libre.
-- **Polarización de Jones:** entrada lineal, placas de cuarto/medio de onda, analizador, parámetros de Stokes y elipse de polarización.
+- **Rendijas y redes:** rendija simple, doble rendija de Young y redes con número configurable de aberturas.
+- **Propagación y Fourier:** comparación Fraunhofer/Fresnel, FFT 2D de aperturas circulares, cuadradas, rectangulares y hexagonales, filtrado espacial 4f.
+- **Resolución:** disco de Airy y criterio de Rayleigh para aperturas circulares.
+- **Interferometría:** Michelson y Fabry–Pérot con desplazamiento de fase, transmisión resonante, fineza y rango espectral libre.
+- **Polarización:** vectores de Jones, placas de cuarto y medio de onda, ley de Malus, parámetros de Stokes y elipse de polarización.
+- **Holografía digital:** generación de un holograma sintético fuera de eje, selección de una banda lateral en Fourier y reconstrucción del campo complejo.
+- **Espectroscopia:** ecuación de red, dispersión angular, poder de resolución y comparación de dos líneas espectrales próximas.
+- **Haces Gaussianos:** cintura, longitud de Rayleigh, divergencia, radio del haz, curvatura del frente de onda y factor de calidad $M^2$.
 
 ### Uso local
 
@@ -51,48 +46,66 @@ Requiere Node.js 22 o posterior. El proyecto utiliza el runner nativo de Node:
 node --test tests/*.test.js
 ```
 
-### Módulos educativos y magnitudes en directo
+### Ecuaciones principales
 
-La sección de laboratorio guiado ofrece cuatro puntos de partida: difracción por rendija simple, interferencia de Young, estrechamiento de máximos en una red y propagación de Fresnel. Cada botón carga un conjunto reproducible de parámetros; el alumnado puede modificarlos y comparar el resultado con su predicción.
+Para $N$ rendijas idénticas de anchura $a$, periodo $d$ y longitud de onda $\lambda$, la intensidad normalizada de Fraunhofer es:
 
-El panel de magnitudes calcula `Δx ≈ λL/d` para dos o más rendijas (aproximación de pequeño ángulo en campo lejano), `θ₁ ≈ λ/a` para el primer mínimo de una rendija (también en pequeño ángulo) y el número de Fresnel `Nᶠ = (a/2)²/(λL)`. En esta implementación `a` es la anchura completa de la rendija y `a/2` su semianchura. Los umbrales visuales de `Nᶠ` son orientativos, no fronteras universales entre regímenes.
-
-### Óptica 2D, sistema 4f y resolución
-
-El módulo bidimensional calcula la transformada discreta de Fourier de máscaras binarias 2D (256 × 256 muestras por defecto). El mapa del espectro se centra y representa con escala logarítmica para hacer visibles los órdenes débiles. Los filtros ideales se aplican a la **amplitud compleja** en el plano de Fourier antes de la transformada inversa: pasa-bajos conserva frecuencias radiales menores que el corte, pasa-altos las mayores y paso de banda conserva una corona entre `0,45 f_c` y `f_c`. La imagen reconstruida muestra `|U|²`, normalizada a su máximo.
-
-Para una abertura circular de diámetro `D`, el patrón de Airy ideal es `I(r)/I(0) = [2 J₁(v)/v]²`, con `v = π D r/(λ f)`. El primer cero de `J₁` está en `v ≈ 3,8317`, por lo que el radio angular del primer mínimo es `θᵣ ≈ 1,22 λ/D`. El comparador de dos fuentes suma dos perfiles de intensidad de Airy desplazados; etiqueta el umbral según el criterio de Rayleigh. Comparte la longitud de onda seleccionada en el banco principal.
-
-El diagrama 4f es conceptual: la primera lente realiza la transformada en su plano focal posterior, el filtro modifica el espectro y la segunda lente reconstruye la imagen. La simulación discreta omite factores de fase global, escalas físicas de los planos focales y aberraciones de lente.
-
-### Interferometría y polarización
-
-El módulo Michelson utiliza `Δ(OPL) = 2 n Δx`, el número de franjas `m = Δ(OPL)/λ` y la salida ideal de dos haces equilibrados `I/Imax = [1 + cos(2π Δ(OPL)/λ)]/2`. El módulo Fabry–Pérot modela dos espejos idénticos sin pérdidas y a incidencia normal mediante la transmisión de Airy `T = 1/[1 + F sin²(δ/2)]`, donde `F = 4R/(1−R)²` y `δ = 4πnL/λ`. Muestra la fineza ideal aproximada `π√R/(1−R)` y el rango espectral libre local `Δλ ≈ λ²/(2nL)`. El módulo de Jones aplica un retardador ideal `J(θ,δ) = R(θ) diag(1,e^{iδ}) R(−θ)` seguido de un analizador lineal; muestra parámetros de Stokes normalizados y la elipse de polarización. Sin retardador, la transmisión del analizador se reduce a la ley de Malus.
-
-### Modelo físico y límites
-
-Para N rendijas idénticas de anchura `a`, periodo `d` y longitud de onda `λ`, el modelo de Fraunhofer normalizado es:
-
-\[
+```math
 I(\theta)=\operatorname{sinc}^2(\alpha)\left[\frac{\sin(N\beta)}{N\sin(\beta)}\right]^2,
-\quad \alpha=\frac{\pi a\sin\theta}{\lambda},\quad
+\qquad \alpha=\frac{\pi a\sin\theta}{\lambda},\quad
 \beta=\frac{\pi d\sin\theta}{\lambda}.
-\]
+```
 
-La implementación numérica obtiene el campo lejano mediante una FFT radix-2 de la apertura muestreada. El modo Fresnel aplica el propagador paraxial `H(fₓ) = exp(−i π λ z fₓ²)` en el dominio de frecuencias espaciales.
+El propagador paraxial de Fresnel en frecuencia espacial es:
 
-Los propagadores de difracción y Fourier son **modelos escalares, monocromáticos, coherentes e idealizados**. La extensión 2D utiliza máscaras binarias muestreadas y una FFT 2D finita; esos módulos de propagación no incorporan polarización vectorial, aberraciones, reflectividad, ancho espectral, ruido del detector ni propagación vectorial. El módulo Jones independiente modela la polarización de una onda plana a través de elementos ideales sin absorción; no acopla la polarización al solucionador de difracción. Los filtros son máscaras de amplitud ideales y el número de muestras limita la resolución espacial y espectral. La propagación de Fresnel del banco principal sigue siendo 1D y paraxial; el resultado depende del tamaño del dominio y del muestreo. No debe interpretarse como sustituto de un diseño óptico validado ni de una medición experimental.
+```math
+H(f_x,z)=\exp\left(-i\pi\lambda z f_x^2\right).
+```
 
-### Idiomas y accesibilidad
+Para un holograma ideal con campo objeto $O$ y referencia inclinada $R$, la intensidad registrada contiene el término directo y dos bandas laterales conjugadas:
 
-La interfaz incluye español, francés e inglés con selector visible. El tema oscuro está activado por defecto; el tema claro se puede activar desde el encabezado. Los controles son semánticos y los gráficos de canvas tienen descripciones accesibles.
+```math
+H(x,y)=|O+R|^2=|O|^2+|R|^2+OR^*+O^*R.
+```
 
-### Desarrollo y publicación
+El módulo numérico aísla una de las bandas laterales mediante una máscara circular en el espectro 2D y la demodula con la onda de referencia. Es un experimento sintético de campo complejo; no simula un sensor físico, ruido, saturación, speckle ni aberraciones.
 
-- HTML5, CSS3 y JavaScript vanilla; sin dependencias de ejecución.
-- Pruebas con `node --test`.
+Para una red de reflexión con paso $d$, ángulo de incidencia $\alpha$, ángulo difractado $\beta$ y orden entero $m$:
+
+```math
+m\lambda=d(\sin\alpha+\sin\beta),\qquad
+\frac{d\beta}{d\lambda}=\frac{m}{d\cos\beta},\qquad
+\mathcal{R}=\frac{\lambda}{\Delta\lambda}\approx mN.
+```
+
+Aquí $N$ es el número de surcos iluminados y $\Delta\lambda_{\min}\approx\lambda/(mN)$ es el límite ideal de separación según Rayleigh. El perfil mostrado usa el factor de una red finita y dos líneas de igual peso; no incluye eficiencia de blazo, respuesta del detector ni anchura propia de la fuente.
+
+Para un haz gaussiano paraxial con radio de cintura $w_0$, longitud de onda $\lambda$ y factor de calidad $M^2$:
+
+```math
+z_R=\frac{\pi w_0^2}{M^2\lambda},\qquad
+w(z)=w_0\sqrt{1+\left(\frac{z}{z_R}\right)^2},\qquad
+\theta\approx\frac{M^2\lambda}{\pi w_0}.
+```
+
+El perfil radial de intensidad relativo al eje es $I(r,z)/I(0,z)=\exp[-2r^2/w(z)^2]$. Para $M^2=1$ corresponde al modo fundamental TEM$_{00}$; en esta demostración $M^2>1$ se incorpora como factor efectivo en la propagación. La aproximación es paraxial y no sustituye una caracterización ISO 11146 de un haz real.
+
+### Alcance y límites
+
+Los modelos son educativos e idealizados. Las simulaciones de difracción y holografía son escalares, monocromáticas y coherentes; las máscaras y transformadas son discretas y de tamaño finito. La holografía reconstruye una única banda lateral sintética, no procesa capturas de cámara ni estima ruido experimental. El espectrómetro asume una red uniforme ideal, incidencia normal y líneas coherentes de igual peso; el criterio $\mathcal{R}=mN$ es el límite teórico clásico. El haz gaussiano usa la aproximación paraxial y un parámetro $M^2$ efectivo. Los módulos de Jones, interferometría y propagación escalar se mantienen como cálculos separados, sin acoplamiento vectorial completo.
+
+### Idiomas, accesibilidad y desarrollo
+
+La interfaz incluye español, francés e inglés con selector visible. El tema oscuro está activado por defecto y existe un tema claro. Los gráficos canvas tienen descripciones accesibles.
+
+- HTML5, CSS3 y JavaScript vanilla; cero dependencias de ejecución.
+- Pruebas con `node --test tests/*.test.js`.
 - Despliegue automático mediante GitHub Actions y GitHub Pages (`.github/workflows/pages.yml`).
 - No se configura Zenodo ni se declara un DOI para este prototipo docente. Los DOI de las fuentes científicas están documentados en [docs/scientific-references.md](docs/scientific-references.md).
+
+### Matemáticas en GitHub
+
+GitHub representa las fórmulas Markdown mediante MathJax. Este README utiliza `$...$` para expresiones en línea y bloques cercados con `math` para ecuaciones destacadas. Se dejan líneas en blanco alrededor de cada bloque y se evita la sintaxis alternativa con delimitadores de barras invertidas, que algunos visores Markdown no procesan de forma uniforme. Consulta la [documentación oficial de GitHub sobre expresiones matemáticas](https://docs.github.com/en/get-started/writing-on-github/working-with-advanced-formatting/writing-mathematical-expressions).
 
 ### Autoría y licencia
 
@@ -106,88 +119,94 @@ Copyright © 2026 Pedro Sordo Martínez. Este proyecto se distribuye bajo los t�
 
 ### Présentation
 
-Fourier-Optics-Bench est un banc optique virtuel destiné à l’enseignement. Il permet de modifier en temps réel la longueur d’onde, la largeur et la période des fentes, leur nombre et la distance de propagation. L’interface compare le régime de Fraunhofer à une propagation scalaire paraxiale de Fresnel et affiche l’ouverture, la figure sur l’écran, le profil d’irradiance et le spectre de Fourier.
+Fourier-Optics-Bench est un laboratoire virtuel d’optique physique destiné à l’enseignement. Il rassemble la diffraction et l’interférence, les transformées de Fourier 1D/2D, la propagation de Fresnel, la résolution de Rayleigh, l’interférométrie, la polarisation, l’holographie numérique, la spectroscopie par réseau et les faisceaux gaussiens. Les paramètres recalculent les modèles dans le navigateur, sans service externe.
 
-### Expériences
+### Modules pédagogiques
 
-- **Fente simple :** enveloppe de diffraction sinc².
-- **Double fente :** modulation par interférence et espacement des franges.
-- **Réseau de diffraction :** augmentation du nombre de fentes et affinement des maxima principaux.
-- **Optique de Fourier :** relation entre la fonction d’ouverture et sa distribution angulaire en champ lointain.
-- **Propagation de Fresnel :** évolution paraxiale du champ à distance finie par une fonction de transfert en fréquence spatiale.
-- **Laboratoire guidé :** quatre expériences chargeables sur la largeur de fente, l’interférence de Young, les réseaux et la transition Fresnel–Fraunhofer.
-- **Grandeurs en direct :** interfrange approximatif, premier minimum angulaire et nombre de Fresnel, recalculés à chaque réglage.
-- **Ouvertures 2D :** masques circulaires, carrés, rectangulaires et hexagonaux, avec spectres de Fraunhofer calculés par FFT 2D et des observations propres à chaque géométrie.
-- **Filtrage spatial 4f :** filtres passe-bas, passe-haut et passe-bande appliqués au champ complexe dans le plan de Fourier, avec reconstruction.
-- **Disque d’Airy et Rayleigh :** figure d’une ouverture circulaire, profil de deux sources ponctuelles et limite angulaire `θᵣ ≈ 1,22 λ / D`.
-- **Interféromètre de Michelson :** différence de chemin optique `Δ(OPL) = 2 n Δx`, déplacement des franges et intensité idéale à une sortie.
-- **Interféromètre Fabry–Pérot :** fonction d’Airy, transmission résonante, finesse idéale approximative et intervalle spectral libre.
-- **Polarisation de Jones :** entrée linéaire, lames quart/demi-onde, analyseur, paramètres de Stokes et ellipse de polarisation.
+- **Fentes et réseaux :** fente simple, expérience de Young et réseaux à nombre d’ouvertures réglable.
+- **Propagation et Fourier :** comparaison Fraunhofer/Fresnel, FFT 2D d’ouvertures circulaires, carrées, rectangulaires et hexagonales, filtrage spatial 4f.
+- **Résolution :** disque d’Airy et critère de Rayleigh pour une ouverture circulaire.
+- **Interférométrie :** Michelson et Fabry–Pérot, déphasage, transmission résonante, finesse et intervalle spectral libre.
+- **Polarisation :** vecteurs de Jones, lames quart/demi-onde, loi de Malus, paramètres de Stokes et ellipse de polarisation.
+- **Holographie numérique :** génération d’un hologramme synthétique hors axe, sélection d’une bande latérale de Fourier et reconstruction du champ complexe.
+- **Spectroscopie :** équation du réseau, dispersion angulaire, pouvoir de résolution et comparaison de deux raies proches.
+- **Faisceaux gaussiens :** waist, longueur de Rayleigh, divergence, rayon du faisceau, courbure du front d’onde et facteur de qualité $M^2$.
 
-### Utilisation locale
+### Utilisation locale et tests
 
-Aucune dépendance, installation de paquet, police distante ou requête vers un service externe n’est nécessaire.
+Aucune dépendance, installation de paquet, police distante ou requête externe n’est nécessaire.
 
 ```bash
 python3 -m http.server 8000
-```
-
-Ouvrez `http://localhost:8000` dans votre navigateur.
-
-### Tests
-
-Node.js 22 ou version ultérieure est requis. Le projet utilise le runner natif de Node :
-
-```bash
 node --test tests/*.test.js
 ```
 
-### Modules pédagogiques et grandeurs en direct
+Ouvrez `http://localhost:8000`. Les tests nécessitent Node.js 22 ou version ultérieure.
 
-Le laboratoire guidé propose quatre points de départ : diffraction par une fente simple, interférence de Young, affinement des maxima d’un réseau et propagation de Fresnel. Chaque bouton charge un jeu de paramètres reproductible ; les élèves peuvent ensuite le modifier et comparer le résultat à leur prédiction.
+### Équations principales
 
-Le panneau calcule `Δx ≈ λL/d` pour deux fentes ou plus (approximation des petits angles en champ lointain), `θ₁ ≈ λ/a` pour le premier minimum d’une fente (également aux petits angles) et le nombre de Fresnel `Nᶠ = (a/2)²/(λL)`. Ici, `a` désigne la largeur totale de la fente et `a/2` sa demi-largeur. Les seuils visuels de `Nᶠ` sont indicatifs et ne constituent pas des frontières universelles entre régimes.
+Pour $N$ fentes identiques de largeur $a$, de période $d$ et de longueur d’onde $\lambda$, l’intensité de Fraunhofer normalisée est :
 
-### Optique 2D, système 4f et résolution
-
-Le module bidimensionnel calcule la transformée de Fourier discrète de masques binaires 2D (256 × 256 échantillons par défaut). Le spectre est centré et affiché en échelle logarithmique pour rendre visibles les ordres faibles. Les filtres idéaux sont appliqués à l’**amplitude complexe** dans le plan de Fourier avant la transformée inverse : le passe-bas conserve les fréquences radiales inférieures à la coupure, le passe-haut les fréquences supérieures et le passe-bande conserve une couronne entre `0,45 f_c` et `f_c`. L’image reconstruite affiche `|U|²`, normalisé à son maximum.
-
-Pour une ouverture circulaire de diamètre `D`, la figure d’Airy idéale est `I(r)/I(0) = [2 J₁(v)/v]²`, avec `v = π D r/(λ f)`. Le premier zéro de `J₁` est à `v ≈ 3,8317`, d’où le premier minimum angulaire `θᵣ ≈ 1,22 λ/D`. Le comparateur de deux sources additionne deux profils d’intensité d’Airy décalés et indique le seuil selon le critère de Rayleigh. Il partage la longueur d’onde choisie dans le banc principal.
-
-### Interférométrie et polarisation
-
-Le module Michelson utilise `Δ(OPL) = 2 n Δx`, le nombre de franges `m = Δ(OPL)/λ` et la relation idéale à deux faisceaux équilibrés `I/Imax = [1 + cos(2π Δ(OPL)/λ)]/2`. Le module Fabry–Pérot modélise deux miroirs identiques sans pertes en incidence normale avec la transmission d’Airy `T = 1/[1 + F sin²(δ/2)]`, `F = 4R/(1−R)²` et `δ = 4πnL/λ`. Il affiche la finesse idéale approximative `π√R/(1−R)` et l’intervalle spectral libre local en longueur d’onde `Δλ ≈ λ²/(2nL)`. Le module de Jones applique un retardateur idéal `J(θ,δ) = R(θ) diag(1,e^{iδ}) R(−θ)`, puis un analyseur linéaire ; il affiche les paramètres de Stokes normalisés et l’ellipse de polarisation. Sans lame, la transmission de l’analyseur retrouve la loi de Malus.
-
-Le schéma 4f est conceptuel : la première lentille réalise la transformée dans son plan focal image, le filtre modifie le spectre et la seconde lentille reconstruit l’image. La simulation discrète omet les facteurs de phase globale, les échelles physiques des plans focaux et les aberrations des lentilles.
-
-### Modèle physique et limites
-
-Pour N fentes identiques de largeur `a`, de période `d` et de longueur d’onde `λ`, le modèle de Fraunhofer normalisé est :
-
-\[
+```math
 I(\theta)=\operatorname{sinc}^2(\alpha)\left[\frac{\sin(N\beta)}{N\sin(\beta)}\right]^2,
-\quad \alpha=\frac{\pi a\sin\theta}{\lambda},\quad
+\qquad \alpha=\frac{\pi a\sin\theta}{\lambda},\quad
 \beta=\frac{\pi d\sin\theta}{\lambda}.
-\]
+```
 
-L’implémentation numérique calcule le champ lointain avec une FFT radix-2 de l’ouverture échantillonnée. Le mode Fresnel applique le propagateur paraxial `H(fₓ) = exp(−i π λ z fₓ²)` dans le domaine des fréquences spatiales.
+Le propagateur paraxial de Fresnel est :
 
-Les propagateurs de diffraction et de Fourier sont des **modèles scalaires, monochromatiques, cohérents et idéalisés**. Leur extension 2D utilise des masques binaires échantillonnés et une FFT 2D finie ; ces modules de propagation ne prennent pas en compte la polarisation vectorielle, les aberrations, la réflectivité, la largeur spectrale ni le bruit du détecteur. Le module Jones séparé modélise la polarisation d’une onde plane à travers des éléments idéaux sans absorption ; il n’introduit pas de couplage avec le solveur de diffraction. Les filtres sont des masques d’amplitude idéaux et le nombre d’échantillons limite la résolution spatiale et spectrale. L’approximation de Fresnel est paraxiale ; le résultat dépend de la taille du domaine et de l’échantillonnage. Cette simulation ne remplace ni une conception optique validée ni une mesure expérimentale.
+```math
+H(f_x,z)=\exp\left(-i\pi\lambda z f_x^2\right).
+```
 
-### Langues et accessibilité
+Pour le champ objet $O$ et l’onde de référence inclinée $R$, l’intensité holographique contient deux bandes latérales conjuguées :
 
-L’interface est disponible en espagnol, français et anglais grâce à un sélecteur visible. Le thème sombre est activé par défaut ; le thème clair est accessible depuis l’en-tête. Les graphiques canvas disposent de descriptions accessibles.
+```math
+H(x,y)=|O+R|^2=|O|^2+|R|^2+OR^*+O^*R.
+```
 
-### Développement et publication
+Le module isole numériquement une bande latérale par un masque circulaire dans le spectre 2D, puis la démodule avec l’onde de référence. Il s’agit d’une expérience synthétique, sans capteur réel, bruit, saturation, speckle ni aberrations.
 
-- HTML5, CSS3 et JavaScript vanilla, sans dépendance à l’exécution.
-- Tests avec `node --test`.
-- Publication automatique avec GitHub Actions et GitHub Pages (`.github/workflows/pages.yml`).
-- Aucun dépôt Zenodo ni DOI n’est déclaré pour ce prototype pédagogique. Les DOI des références scientifiques figurent dans [docs/scientific-references.md](docs/scientific-references.md).
+Pour un réseau en réflexion, avec le pas $d$, les angles d’incidence $\alpha$ et de diffraction $\beta$ et l’ordre $m$ :
+
+```math
+m\lambda=d(\sin\alpha+\sin\beta),\qquad
+\frac{d\beta}{d\lambda}=\frac{m}{d\cos\beta},\qquad
+\mathcal{R}=\frac{\lambda}{\Delta\lambda}\approx mN.
+```
+
+$N$ est le nombre de traits éclairés et $\Delta\lambda_{\min}\approx\lambda/(mN)$ est la séparation spectrale limite idéale selon Rayleigh. Le profil utilise le facteur d’un réseau fini et deux raies de même poids ; il ne modélise ni le blaze, ni le détecteur, ni la largeur intrinsèque de la source.
+
+Pour un faisceau gaussien paraxial de waist $w_0$, de longueur d’onde $\lambda$ et de facteur de qualité $M^2$ :
+
+```math
+z_R=\frac{\pi w_0^2}{M^2\lambda},\qquad
+w(z)=w_0\sqrt{1+\left(\frac{z}{z_R}\right)^2},\qquad
+\theta\approx\frac{M^2\lambda}{\pi w_0}.
+```
+
+Le profil radial relatif à l’axe vaut $I(r,z)/I(0,z)=\exp[-2r^2/w(z)^2]$. Pour $M^2=1$, il s’agit du mode fondamental TEM$_{00}$ ; les valeurs supérieures sont utilisées ici comme facteur effectif. Cette approximation paraxiale ne remplace pas une caractérisation ISO 11146 d’un faisceau réel.
+
+### Portée et limites
+
+Les modèles sont idéalisés et pédagogiques. La diffraction et l’holographie sont scalaires, monochromatiques et cohérentes ; les ouvertures et les transformées sont discrètes et de taille finie. L’holographie reconstruit une bande latérale synthétique et ne traite pas de véritables images de caméra. Le spectromètre suppose un réseau uniforme idéal, une incidence normale et deux raies de même poids ; $\mathcal{R}=mN$ est la limite théorique classique. Le faisceau gaussien utilise l’approximation paraxiale et un facteur $M^2$ effectif. Les calculs de Jones, d’interférométrie et de propagation scalaire restent séparés, sans propagation vectorielle couplée complète.
+
+### Langues, accessibilité et développement
+
+L’interface est disponible en espagnol, français et anglais. Le thème sombre est activé par défaut et un thème clair est disponible. Les graphiques canvas disposent de descriptions accessibles.
+
+- HTML5, CSS3 et JavaScript vanilla, sans dépendance d’exécution.
+- Tests avec `node --test tests/*.test.js`.
+- Déploiement automatique par GitHub Actions et GitHub Pages.
+- Aucun dépôt Zenodo ni DOI logiciel n’est déclaré pour ce prototype. Les DOI scientifiques sont répertoriés dans [docs/scientific-references.md](docs/scientific-references.md).
+
+### Rendu des mathématiques sur GitHub
+
+GitHub utilise MathJax dans Markdown. Ce README utilise `$...$` pour les expressions en ligne et des blocs de code `math` pour les équations isolées. Des lignes vides entourent chaque bloc. La syntaxe alternative à délimiteurs avec barres obliques inverses est évitée pour une meilleure compatibilité entre lecteurs Markdown. Voir la [documentation officielle GitHub](https://docs.github.com/en/get-started/writing-on-github/working-with-advanced-formatting/writing-mathematical-expressions).
 
 ### Auteur et licence
 
-Copyright © 2026 Pedro Sordo Martínez. Ce projet est distribué selon les termes de la GNU Affero General Public License, version 3 ou ultérieure. Voir le fichier `LICENSE`.
+Copyright © 2026 Pedro Sordo Martínez. Ce projet est distribué sous les termes de la GNU Affero General Public License, version 3 ou ultérieure. Voir `LICENSE`.
 
 « La technosphère au service de la biosphère. » — « La paix est le chemin. »
 
@@ -197,84 +216,90 @@ Copyright © 2026 Pedro Sordo Martínez. Ce projet est distribué selon les term
 
 ### Overview
 
-Fourier-Optics-Bench is a virtual optical bench for teaching. It lets learners change wavelength, slit width and period, slit count, and propagation distance in real time. The interface compares the Fraunhofer regime with scalar paraxial Fresnel propagation and displays the aperture, screen pattern, irradiance profile, and Fourier spectrum.
+Fourier-Optics-Bench is a virtual physical-optics laboratory for teaching. It combines diffraction and interference, 1D/2D Fourier transforms, Fresnel propagation, Rayleigh resolution, interferometry, polarization, digital holography, grating spectroscopy, and Gaussian-beam propagation. Controls recalculate the models in the browser without external services.
 
-### Experiments
+### Teaching modules
 
-- **Single slit:** sinc-squared diffraction envelope.
-- **Double slit:** interference modulation and fringe spacing.
-- **Diffraction grating:** increasing the slit count and narrowing the principal maxima.
-- **Fourier optics:** relationship between the aperture function and its far-field angular distribution.
-- **Fresnel propagation:** paraxial evolution of the field at finite distance using a spatial-frequency transfer function.
-- **Guided laboratory:** four loadable investigations covering slit width, Young’s interference, diffraction gratings, and the Fresnel-to-Fraunhofer transition.
-- **Live quantities:** approximate fringe spacing, first-minimum angle, and Fresnel number, recalculated whenever a control changes.
-- **2D apertures:** circular, square, rectangular, and hexagonal binary masks with Fraunhofer spectra computed by a 2D FFT, plus shape-specific observation prompts.
-- **4f spatial filtering:** low-pass, high-pass, and band-pass masks applied to the complex field in the Fourier plane, followed by reconstruction.
-- **Airy disk and Rayleigh criterion:** circular-aperture pattern, two-point-source profile, and angular limit `θᵣ ≈ 1.22 λ / D`.
-- **Michelson interferometer:** optical path difference `Δ(OPL) = 2 n Δx`, fringe cycles, and ideal output intensity.
-- **Fabry–Pérot interferometer:** Airy function, resonant transmission, approximate ideal finesse, and free spectral range.
-- **Jones polarization:** linear input, quarter-/half-wave plates, analyzer, Stokes parameters, and polarization ellipse.
+- **Slits and gratings:** single slit, Young double slit, and arrays with a configurable number of apertures.
+- **Propagation and Fourier optics:** Fraunhofer/Fresnel comparison, 2D FFTs of circular, square, rectangular and hexagonal apertures, and 4f spatial filtering.
+- **Resolution:** Airy disk and Rayleigh criterion for circular pupils.
+- **Interferometry:** Michelson and Fabry–Pérot models with phase displacement, resonant transmission, finesse, and free spectral range.
+- **Polarization:** Jones vectors, quarter-/half-wave plates, Malus’ law, Stokes parameters, and polarization ellipse.
+- **Digital holography:** synthetic off-axis hologram recording, Fourier-sideband selection, and complex-field reconstruction.
+- **Spectroscopy:** grating equation, angular dispersion, resolving power, and comparison of two nearby spectral lines.
+- **Gaussian beams:** waist, Rayleigh range, divergence, beam radius, wavefront curvature, and beam-quality factor $M^2$.
 
-### Run locally
+### Run locally and test
 
 There are no dependencies, package installation steps, remote fonts, or external service calls.
 
 ```bash
 python3 -m http.server 8000
-```
-
-Open `http://localhost:8000` in your browser.
-
-### Tests
-
-Node.js 22 or later is required. The project uses Node's built-in test runner:
-
-```bash
 node --test tests/*.test.js
 ```
 
-### Teaching modules and live quantities
+Open `http://localhost:8000`. Tests require Node.js 22 or later.
 
-The guided laboratory provides four starting points: single-slit diffraction, Young’s double-slit interference, narrowing of grating principal maxima, and Fresnel propagation. Each button loads a reproducible parameter set; learners can change it and compare the result with their prediction.
+### Main equations
 
-The live dashboard calculates `Δx ≈ λL/d` for two or more slits (small-angle far-field approximation), `θ₁ ≈ λ/a` for the first single-slit minimum (also using the small-angle approximation), and the Fresnel number `Nᶠ = (a/2)²/(λL)`. Here, `a` is the full slit width and `a/2` is its half-width. The displayed `Nᶠ` thresholds are teaching guides, not universal boundaries between propagation regimes.
+For $N$ identical slits of width $a$, period $d$, and wavelength $\lambda$, the normalized Fraunhofer intensity is:
 
-### 2D optics, 4f system, and resolution
-
-The 2D module computes the discrete Fourier transform of binary two-dimensional masks (256 × 256 samples by default). The spectrum is centered and shown on a logarithmic scale so weaker orders remain visible. Ideal filters are applied to the **complex amplitude** in the Fourier plane before the inverse transform: low-pass retains radial frequencies below the cutoff, high-pass retains frequencies above it, and band-pass retains an annulus between `0.45 f_c` and `f_c`. The reconstructed image displays `|U|²`, normalized to its maximum.
-
-For a circular aperture of diameter `D`, the ideal Airy pattern is `I(r)/I(0) = [2 J₁(v)/v]²`, with `v = π D r/(λ f)`. The first zero of `J₁` occurs at `v ≈ 3.8317`, giving the first-minimum angle `θᵣ ≈ 1.22 λ/D`. The two-source comparator adds two laterally shifted Airy intensity profiles and reports the threshold according to Rayleigh’s criterion. It shares the wavelength selected in the main bench.
-
-### Interferometry and polarization
-
-The Michelson module uses `Δ(OPL) = 2 n Δx`, fringe count `m = Δ(OPL)/λ`, and the ideal balanced-output relation `I/Imax = [1 + cos(2π Δ(OPL)/λ)]/2`. The Fabry–Pérot module models two identical, lossless mirrors at normal incidence with Airy transmission `T = 1/[1 + F sin²(δ/2)]`, `F = 4R/(1−R)²`, and `δ = 4πnL/λ`. It reports approximate ideal finesse `π√R/(1−R)` and local wavelength free spectral range `Δλ ≈ λ²/(2nL)`. The Jones module applies an ideal retarder `J(θ,δ) = R(θ) diag(1,e^{iδ}) R(−θ)` followed by a linear analyzer; it displays normalized Stokes parameters and the polarization ellipse. With no retarder, analyzer transmission reduces to Malus’ law.
-
-The 4f diagram is conceptual: the first lens forms the transform in its back focal plane, the filter modifies the spectrum, and the second lens reconstructs the image. The discrete simulation omits global phase factors, physical focal-plane coordinate scaling, and lens aberrations.
-
-### Physical model and limitations
-
-For N identical slits of width `a`, period `d`, and wavelength `λ`, the normalized Fraunhofer model is:
-
-\[
+```math
 I(\theta)=\operatorname{sinc}^2(\alpha)\left[\frac{\sin(N\beta)}{N\sin(\beta)}\right]^2,
-\quad \alpha=\frac{\pi a\sin\theta}{\lambda},\quad
+\qquad \alpha=\frac{\pi a\sin\theta}{\lambda},\quad
 \beta=\frac{\pi d\sin\theta}{\lambda}.
-\]
+```
 
-The numerical implementation obtains the far field with a radix-2 FFT of the sampled aperture. Fresnel mode applies the paraxial propagator `H(fₓ) = exp(−i π λ z fₓ²)` in the spatial-frequency domain.
+The paraxial Fresnel transfer function is:
 
-The diffraction and Fourier propagators are **idealized scalar, monochromatic and coherent models**. Their 2D extension uses sampled binary masks and a finite 2D FFT; those propagation modules do not include vector polarization, aberrations, reflectivity, finite spectrum, detector noise or vector propagation. The separate Jones module models plane-wave polarization through ideal non-absorbing elements; it does not couple polarization back into the diffraction solver. The filters are ideal amplitude masks, and the finite sample count limits spatial and spectral resolution. The Fresnel approximation is paraxial; results depend on the simulation window and sampling. It is not a substitute for validated optical design or experimental measurement.
+```math
+H(f_x,z)=\exp\left(-i\pi\lambda z f_x^2\right).
+```
 
-### Languages and accessibility
+For object field $O$ and tilted reference wave $R$, the recorded hologram intensity contains the two conjugate sidebands:
 
-The interface includes Spanish, French, and English with a visible selector. Dark mode is enabled by default; light mode is available in the header. Canvas plots include accessible descriptions.
+```math
+H(x,y)=|O+R|^2=|O|^2+|R|^2+OR^*+O^*R.
+```
 
-### Development and deployment
+The numerical module isolates one sideband with a circular mask in the 2D spectrum and demodulates it using the reference wave. This is a synthetic coherent field experiment, not a camera model; sensor noise, saturation, speckle and aberrations are omitted.
+
+For a reflection grating with groove spacing $d$, incidence angle $\alpha$, diffraction angle $\beta$, and integer order $m$:
+
+```math
+m\lambda=d(\sin\alpha+\sin\beta),\qquad
+\frac{d\beta}{d\lambda}=\frac{m}{d\cos\beta},\qquad
+\mathcal{R}=\frac{\lambda}{\Delta\lambda}\approx mN.
+```
+
+Here $N$ is the number of illuminated grooves and $\Delta\lambda_{\min}\approx\lambda/(mN)$ is the ideal Rayleigh minimum line separation. The plotted profile uses a finite-grating response and two equal-weight lines; blaze efficiency, detector response and intrinsic source linewidth are not included.
+
+For a paraxial Gaussian beam with waist radius $w_0$, wavelength $\lambda$, and beam-quality factor $M^2$:
+
+```math
+z_R=\frac{\pi w_0^2}{M^2\lambda},\qquad
+w(z)=w_0\sqrt{1+\left(\frac{z}{z_R}\right)^2},\qquad
+\theta\approx\frac{M^2\lambda}{\pi w_0}.
+```
+
+The radial intensity relative to the axis is $I(r,z)/I(0,z)=\exp[-2r^2/w(z)^2]$. For $M^2=1$, this is the fundamental TEM$_{00}$ mode; values above one are included as an effective propagation factor. This paraxial approximation is not a substitute for ISO 11146 characterization of a real beam.
+
+### Scope and limitations
+
+These are idealized teaching models. Diffraction and holography are scalar, monochromatic and coherent; apertures and transforms are discretely sampled and finite. The holography module reconstructs a synthetic sideband rather than processing camera captures. The spectrometer assumes an ideal uniform grating, normal incidence and two equal-weight lines; $\mathcal{R}=mN$ is the classical theoretical limit. Gaussian propagation uses the paraxial approximation and an effective $M^2$ factor. Jones, interferometry and scalar propagation remain separate calculations; there is no fully coupled vector Maxwell solver.
+
+### Languages, accessibility and development
+
+The interface is available in Spanish, French and English. Dark mode is enabled by default, with a light theme available. Canvas plots include accessible descriptions.
 
 - HTML5, CSS3, and vanilla JavaScript; no runtime dependencies.
-- Tests run with `node --test`.
-- Automatic deployment through GitHub Actions and GitHub Pages (`.github/workflows/pages.yml`).
-- No Zenodo integration or software DOI is configured for this teaching prototype. DOIs for scientific sources are documented in [docs/scientific-references.md](docs/scientific-references.md).
+- Tests run with `node --test tests/*.test.js`.
+- Automatic deployment through GitHub Actions and GitHub Pages.
+- No Zenodo integration or software DOI is configured for this teaching prototype. Scientific DOIs are listed in [docs/scientific-references.md](docs/scientific-references.md).
+
+### Mathematical rendering on GitHub
+
+GitHub renders Markdown mathematics with MathJax. This README uses `$...$` for inline expressions and fenced `math` blocks for display equations. Blank lines surround every display block. Alternative backslash-delimited syntax is avoided for more consistent behavior across Markdown viewers. See the [official GitHub documentation](https://docs.github.com/en/get-started/writing-on-github/working-with-advanced-formatting/writing-mathematical-expressions).
 
 ### Author and license
 
@@ -291,3 +316,4 @@ Copyright © 2026 Pedro Sordo Martínez. This project is distributed under the t
 - **Author:** Pedro Sordo Martínez · `amurlaniakea@gmail.com`
 - **License:** AGPL-3.0-or-later
 - **Software DOI:** not assigned
+- **Current planned release:** v0.5.0

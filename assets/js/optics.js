@@ -608,3 +608,253 @@ export function calculatePolarization(config = {}) {
     retardanceRad: retardance
   };
 }
+
+
+/**
+ * Simulate an off-axis digital hologram and recover the object field by
+ * selecting one Fourier sideband. The reference is a tilted unit-amplitude
+ * plane wave; the selected cross term is low-pass filtered before demodulation.
+ */
+export function simulateDigitalHologram(config = {}) {
+  const samples = config.samples ?? 128;
+  const shape = config.shape ?? "cross";
+  const carrierBins = config.carrierBins ?? 26;
+  const filterRadiusBins = config.filterRadiusBins ?? 10;
+  const referencePhaseDeg = config.referencePhaseDeg ?? 0;
+  const phaseStepRad = config.phaseStepRad ?? Math.PI / 2;
+  if (!isPowerOfTwo(samples) || samples < 64 || samples > 256) {
+    throw new RangeError("Hologram samples must be a power of two from 64 to 256.");
+  }
+  if (!["cross", "rings", "bars", "phase-step"].includes(shape)) {
+    throw new RangeError("Unsupported hologram object shape.");
+  }
+  if (!Number.isInteger(carrierBins) || !Number.isInteger(filterRadiusBins)
+      || filterRadiusBins < 2 || carrierBins <= 2 * filterRadiusBins
+      || carrierBins >= samples / 2 - filterRadiusBins) {
+    throw new RangeError("The off-axis carrier must be separated from DC and Nyquist by the filter radius.");
+  }
+  if (![referencePhaseDeg, phaseStepRad].every(Number.isFinite)) {
+    throw new RangeError("Hologram phase parameters must be finite.");
+  }
+
+  const objectReal = new Float64Array(samples * samples);
+  const objectImag = new Float64Array(samples * samples);
+  const referenceReal = new Float64Array(samples * samples);
+  const referenceImag = new Float64Array(samples * samples);
+  const hologramIntensity = new Float64Array(samples * samples);
+  const referencePhase = referencePhaseDeg * Math.PI / 180;
+  let hologramMaximum = 0;
+
+  for (let y = 0; y < samples; y += 1) {
+    const ny = (y + 0.5) / samples - 0.5;
+    for (let x = 0; x < samples; x += 1) {
+      const nx = (x + 0.5) / samples - 0.5;
+      const index = y * samples + x;
+      let amplitude = 0;
+      let objectPhase = 0;
+      if (shape === "cross") {
+        amplitude = (Math.abs(nx) < 0.055 && Math.abs(ny) < 0.34)
+          || (Math.abs(ny) < 0.055 && Math.abs(nx) < 0.34) ? 1 : 0;
+      } else if (shape === "rings") {
+        const radius = Math.hypot(nx, ny);
+        amplitude = [0.12, 0.22, 0.32].some((ring) => Math.abs(radius - ring) < 0.018) ? 1 : 0;
+      } else if (shape === "bars") {
+        amplitude = Math.abs(nx) < 0.34 && [0.12, 0, -0.12].some((bar) => Math.abs(ny - bar) < 0.035) ? 1 : 0;
+      } else {
+        amplitude = Math.abs(nx) < 0.36 && Math.abs(ny) < 0.36 ? 1 : 0;
+        objectPhase = nx >= 0 ? phaseStepRad : 0;
+      }
+      const objectAngle = objectPhase;
+      objectReal[index] = amplitude * Math.cos(objectAngle);
+      objectImag[index] = amplitude * Math.sin(objectAngle);
+      const refAngle = 2 * Math.PI * carrierBins * x / samples + referencePhase;
+      referenceReal[index] = Math.cos(refAngle);
+      referenceImag[index] = Math.sin(refAngle);
+      const sumReal = objectReal[index] + referenceReal[index];
+      const sumImag = objectImag[index] + referenceImag[index];
+      const intensity = sumReal * sumReal + sumImag * sumImag;
+      hologramIntensity[index] = intensity;
+      if (intensity > hologramMaximum) hologramMaximum = intensity;
+    }
+  }
+
+  const hologramSpectrum = fft2D(hologramIntensity, new Float64Array(samples * samples), samples, samples);
+  const sidebandReal = new Float64Array(samples * samples);
+  const sidebandImag = new Float64Array(samples * samples);
+  let retainedBins = 0;
+  for (let y = 0; y < samples; y += 1) {
+    const fy = y <= samples / 2 ? y : y - samples;
+    for (let x = 0; x < samples; x += 1) {
+      const fx = x <= samples / 2 ? x : x - samples;
+      const distance = Math.hypot(fx + carrierBins, fy);
+      if (distance <= filterRadiusBins) {
+        const index = y * samples + x;
+        sidebandReal[index] = hologramSpectrum.real[index];
+        sidebandImag[index] = hologramSpectrum.imag[index];
+        retainedBins += 1;
+      }
+    }
+  }
+  const selectedSideband = fft2D(sidebandReal, sidebandImag, samples, samples, true);
+  const reconstructedAmplitude = new Float64Array(samples * samples);
+  const reconstructedPhase = new Float64Array(samples * samples);
+  let amplitudeMaximum = 0;
+  for (let index = 0; index < reconstructedAmplitude.length; index += 1) {
+    // The selected -carrier sideband is O * conj(R); multiply by R to recover O.
+    const recoveredReal = selectedSideband.real[index] * referenceReal[index]
+      - selectedSideband.imag[index] * referenceImag[index];
+    const recoveredImag = selectedSideband.real[index] * referenceImag[index]
+      + selectedSideband.imag[index] * referenceReal[index];
+    const amplitude = Math.hypot(recoveredReal, recoveredImag);
+    reconstructedAmplitude[index] = amplitude;
+    reconstructedPhase[index] = Math.atan2(recoveredImag, recoveredReal);
+    if (amplitude > amplitudeMaximum) amplitudeMaximum = amplitude;
+  }
+  if (amplitudeMaximum > 0) {
+    for (let index = 0; index < reconstructedAmplitude.length; index += 1) {
+      reconstructedAmplitude[index] /= amplitudeMaximum;
+    }
+  }
+  if (hologramMaximum > 0) {
+    for (let index = 0; index < hologramIntensity.length; index += 1) {
+      hologramIntensity[index] /= hologramMaximum;
+    }
+  }
+  return {
+    width: samples,
+    height: samples,
+    shape,
+    carrierBins,
+    filterRadiusBins,
+    retainedBins,
+    hologramIntensity,
+    objectAmplitude: Float64Array.from(objectReal, (value, index) => Math.hypot(value, objectImag[index])),
+    reconstructedAmplitude,
+    reconstructedPhase
+  };
+}
+
+/** Calculate angular dispersion and a finite-grating two-line resolution demo. */
+export function calculateGratingSpectrometer(config = {}) {
+  const wavelengthNm = config.wavelengthNm ?? 532;
+  const lineSeparationNm = config.lineSeparationNm ?? 0.9;
+  const groovesPerMm = config.groovesPerMm ?? 600;
+  const illuminatedGrooves = config.illuminatedGrooves ?? 600;
+  const order = config.order ?? 1;
+  const incidenceAngleDeg = config.incidenceAngleDeg ?? 0;
+  const samples = config.samples ?? 1601;
+  const values = [wavelengthNm, lineSeparationNm, groovesPerMm, incidenceAngleDeg];
+  if (!values.every(Number.isFinite) || !(wavelengthNm > lineSeparationNm / 2)
+      || !(lineSeparationNm > 0) || !(groovesPerMm > 0)) {
+    throw new RangeError("Wavelength, line separation and groove density must be finite and physical.");
+  }
+  if (!Number.isInteger(illuminatedGrooves) || illuminatedGrooves < 2) {
+    throw new RangeError("At least two illuminated grating grooves are required.");
+  }
+  if (!Number.isInteger(order) || order < 1 || order > 10) {
+    throw new RangeError("Diffraction order must be an integer from 1 to 10.");
+  }
+  if (!Number.isInteger(samples) || samples < 101 || samples > 10001) {
+    throw new RangeError("Spectral sample count must be between 101 and 10001.");
+  }
+  const gratingSpacingNm = 1e6 / groovesPerMm;
+  const incidenceRad = incidenceAngleDeg * Math.PI / 180;
+  const minimumSeparationNm = wavelengthNm / (order * illuminatedGrooves);
+  const lineWavelengthsNm = [wavelengthNm - lineSeparationNm / 2, wavelengthNm + lineSeparationNm / 2];
+  const lineAnglesDeg = lineWavelengthsNm.map((lineWavelength) => {
+    const sine = order * lineWavelength / gratingSpacingNm - Math.sin(incidenceRad);
+    if (Math.abs(sine) > 1) throw new RangeError("The selected diffraction order is not propagating for this wavelength.");
+    return Math.asin(sine) * 180 / Math.PI;
+  });
+  const centralSine = order * wavelengthNm / gratingSpacingNm - Math.sin(incidenceRad);
+  if (Math.abs(centralSine) > 1) throw new RangeError("The selected diffraction order is not propagating for the central wavelength.");
+  const centralAngleRad = Math.asin(centralSine);
+  const angularDispersionRadPerNm = order / (gratingSpacingNm * Math.cos(centralAngleRad));
+  const angularSeparationDeg = Math.abs(lineAnglesDeg[1] - lineAnglesDeg[0]);
+  const extentNm = Math.max(4 * minimumSeparationNm, 1.8 * lineSeparationNm, 0.05);
+  const wavelengthAxisNm = new Float64Array(samples);
+  const intensity = new Float64Array(samples);
+  const lineResponse = (deltaNm) => {
+    const phase = Math.PI * deltaNm / minimumSeparationNm;
+    const denominator = illuminatedGrooves * Math.sin(phase / illuminatedGrooves);
+    if (Math.abs(denominator) < 1e-12) return 1;
+    return Math.min(1, Math.max(0, (Math.sin(phase) / denominator) ** 2));
+  };
+  let maximum = 0;
+  for (let index = 0; index < samples; index += 1) {
+    const wavelength = wavelengthNm - extentNm + 2 * extentNm * index / (samples - 1);
+    wavelengthAxisNm[index] = wavelength;
+    const value = lineResponse(wavelength - lineWavelengthsNm[0]) + lineResponse(wavelength - lineWavelengthsNm[1]);
+    intensity[index] = value;
+    if (value > maximum) maximum = value;
+  }
+  if (maximum > 0) for (let index = 0; index < intensity.length; index += 1) intensity[index] /= maximum;
+  const resolvingPower = order * illuminatedGrooves;
+  return {
+    wavelengthNm,
+    lineSeparationNm,
+    lineWavelengthsNm,
+    lineAnglesDeg,
+    centralAngleDeg: centralAngleRad * 180 / Math.PI,
+    angularDispersionDegPerNm: angularDispersionRadPerNm * 180 / Math.PI,
+    angularSeparationDeg,
+    gratingSpacingNm,
+    resolvingPower,
+    minimumSeparationNm,
+    resolved: lineSeparationNm >= minimumSeparationNm,
+    wavelengthAxisNm,
+    intensity
+  };
+}
+
+/** Fundamental paraxial Gaussian-beam quantities using an M-squared factor. */
+export function calculateGaussianBeam(config = {}) {
+  const wavelengthNm = config.wavelengthNm ?? 532;
+  const waistUm = config.waistUm ?? 120;
+  const zMm = config.zMm ?? 0;
+  const m2 = config.m2 ?? 1;
+  if (![wavelengthNm, waistUm, zMm, m2].every(Number.isFinite)
+      || !(wavelengthNm > 0) || !(waistUm > 0) || !(m2 >= 1)) {
+    throw new RangeError("Gaussian-beam wavelength and waist must be positive; M² must be at least one.");
+  }
+  const wavelengthUm = wavelengthNm / 1000;
+  const rayleighRangeMm = Math.PI * waistUm ** 2 / (m2 * wavelengthUm) / 1000;
+  const beamRadiusUm = waistUm * Math.sqrt(1 + (zMm / rayleighRangeMm) ** 2);
+  const divergenceMrad = m2 * wavelengthUm / (Math.PI * waistUm) * 1000;
+  const wavefrontRadiusMm = Math.abs(zMm) < 1e-12
+    ? Infinity
+    : zMm * (1 + (rayleighRangeMm / zMm) ** 2);
+  const gouyPhaseDeg = Math.atan(zMm / rayleighRangeMm) * 180 / Math.PI;
+  const onAxisRelativeIntensity = (waistUm / beamRadiusUm) ** 2;
+  const radialPositionUm = new Float64Array(201);
+  const radialIntensity = new Float64Array(201);
+  for (let index = 0; index < radialPositionUm.length; index += 1) {
+    const radius = 3 * beamRadiusUm * index / (radialPositionUm.length - 1);
+    radialPositionUm[index] = radius;
+    radialIntensity[index] = Math.exp(-2 * (radius / beamRadiusUm) ** 2);
+  }
+  const extentMm = Math.max(2.5 * rayleighRangeMm, Math.abs(zMm) * 1.1, 1);
+  const propagationZMm = new Float64Array(241);
+  const propagationRadiusUm = new Float64Array(241);
+  for (let index = 0; index < propagationZMm.length; index += 1) {
+    const z = -extentMm + 2 * extentMm * index / (propagationZMm.length - 1);
+    propagationZMm[index] = z;
+    propagationRadiusUm[index] = waistUm * Math.sqrt(1 + (z / rayleighRangeMm) ** 2);
+  }
+  return {
+    wavelengthNm,
+    waistUm,
+    zMm,
+    m2,
+    rayleighRangeMm,
+    beamRadiusUm,
+    divergenceMrad,
+    wavefrontRadiusMm,
+    gouyPhaseDeg,
+    onAxisRelativeIntensity,
+    radialPositionUm,
+    radialIntensity,
+    propagationZMm,
+    propagationRadiusUm
+  };
+}

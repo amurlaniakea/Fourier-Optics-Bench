@@ -7,10 +7,12 @@ authors:
   - family-names: "Sordo Martínez"
     given-names: "Pedro"
     email: "amurlaniakea@gmail.com"
-version: "0.4.0"
+version: "0.5.0"
 date-released: "2026-12-30"
 license: "AGPL-3.0-or-later"
 url: "https://github.com/amurlaniakea/Fourier-Optics-Bench"
 abstract: >-
   A zero-dependency virtual optical bench for teaching diffraction, interference,
-  1D Fresnel propagation, 2D Fourier filtering, Airy patterns, Rayleigh resolution, Michelson and Fabry–Pérot interferometry, and Jones polarization.
+  1D Fresnel propagation, 2D Fourier filtering, Airy patterns, Rayleigh resolution,
+  Michelson and Fabry–Pérot interferometry, Jones polarization, off-axis digital
+  holography, diffraction-grating spectroscopy, and Gaussian-beam propagation.

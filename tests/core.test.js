@@ -5,7 +5,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-import { fft, fft2D, createSlitAperture, create2DAperture, fraunhoferIntensity, calculateTeachingMetrics, simulate, simulateFourier2D, besselJ1, airyIntensityNormalized, calculateRayleigh, calculateMichelson, simulateMichelsonProfile, calculateFabryPerot, simulateFabryPerotSpectrum, calculatePolarization, DEFAULT_CONFIG } from "../assets/js/optics.js";
+import { fft, fft2D, createSlitAperture, create2DAperture, fraunhoferIntensity, calculateTeachingMetrics, simulate, simulateFourier2D, besselJ1, airyIntensityNormalized, calculateRayleigh, calculateMichelson, simulateMichelsonProfile, calculateFabryPerot, simulateFabryPerotSpectrum, calculatePolarization, simulateDigitalHologram, calculateGratingSpectrometer, calculateGaussianBeam, DEFAULT_CONFIG } from "../assets/js/optics.js";
 import { TRANSLATIONS, translate } from "../assets/js/i18n.js";
 
 const ROOT = new URL("../", import.meta.url);
@@ -341,7 +341,7 @@ test("readability pass increases compact labels and scientific plot text", async
 test("package metadata and Pages workflow use the zero-dependency deployment contract", async () => {
   const packageData = JSON.parse(await readFile(new URL("package.json", ROOT), "utf8"));
   assert.equal(packageData.license, "AGPL-3.0-or-later");
-  assert.equal(packageData.version, "0.4.0");
+  assert.equal(packageData.version, "0.5.0");
   assert.equal(packageData.author.email, "amurlaniakea@gmail.com");
   assert.equal(Object.hasOwn(packageData, "dependencies"), false);
   const workflow = await readFile(new URL(".github/workflows/pages.yml", ROOT), "utf8");
@@ -352,17 +352,144 @@ test("package metadata and Pages workflow use the zero-dependency deployment con
 
 test("README documents the three languages, license, author and no software DOI", async () => {
   const readme = await readFile(new URL("README.md", ROOT), "utf8");
-  for (const term of ["## Español", "## Français", "## English", "Pedro Sordo Martínez", "AGPL-3.0-or-later", "Software DOI:** not assigned", "Aperturas 2D", "Disque d’Airy", "2D apertures", "Michelson", "Fabry–Pérot", "Jones"]) {
+  for (const term of ["## Español", "## Français", "## English", "Pedro Sordo Martínez", "AGPL-3.0-or-later", "Software DOI:** not assigned", "Holografía digital", "Holographie numérique", "Digital holography", "Spectroscopie", "Gaussian beams", "Michelson", "Fabry–Pérot", "Jones"]) {
     assert.ok(readme.includes(term), `README is missing: ${term}`);
   }
 });
 
 
-test("v0.4.0 citation metadata and scientific references cover the new modules", async () => {
+test("v0.5.0 citation metadata and scientific references cover the advanced modules", async () => {
   const citation = await readFile(new URL("CITATION.cff", ROOT), "utf8");
   const references = await readFile(new URL("docs/scientific-references.md", ROOT), "utf8");
-  assert.match(citation, /version: "0\.4\.0"/);
-  for (const required of ["10.1088/0143-0807/27/6/001", "10.1088/0143-0807/27/5/010", "10.1119/1.18572", "10.1002/9783527699230.ch6", "Michelson", "Fabry–Pérot", "Jones polarization"]) {
+  assert.match(citation, /version: "0\.5\.0"/);
+  assert.doesNotMatch(references, /[\u0000-\u0008\u000B\u000C\u000E-\u001F]/, "Scientific-reference equations must not contain invisible control characters");
+  const referenceNumbers = [...references.matchAll(/^(\d+)\./gm)].map((match) => Number(match[1]));
+  assert.deepEqual(referenceNumbers, Array.from({ length: 23 }, (_, index) => index + 1), "Scientific references must be numbered consecutively");
+  for (const required of ["10.1088/0143-0807/27/6/001", "10.1088/0143-0807/27/5/010", "10.1119/1.18572", "10.1002/9783527699230.ch6", "10.1088/0957-0233/13/9/201", "10.1016/S0143-8166(01)00087-2", "10.3390/app122111042", "10.1364/AO.5.001550", "Michelson", "Fabry–Pérot", "Jones retarders", "digital holography", "Gaussian-beam propagation"]) {
     assert.ok(references.includes(required), `Scientific references are missing ${required}`);
+  }
+});
+
+
+test("off-axis digital hologram reconstructs a complex phase step from one Fourier sideband", () => {
+  const result = simulateDigitalHologram({ shape: "phase-step", samples: 128, carrierBins: 26, filterRadiusBins: 10, phaseStepRad: Math.PI / 2 });
+  assert.equal(result.width, 128);
+  assert.equal(result.hologramIntensity.length, 128 * 128);
+  assert.equal(result.reconstructedAmplitude.length, 128 * 128);
+  assert.ok(result.retainedBins > 0 && result.retainedBins < 128 * 128);
+  assert.ok(result.hologramIntensity.every((value) => Number.isFinite(value) && value >= 0 && value <= 1));
+  assert.ok(result.reconstructedAmplitude.every((value) => Number.isFinite(value) && value >= 0 && value <= 1.000001));
+  const meanPhase = (xStart, xEnd) => {
+    let total = 0;
+    let count = 0;
+    for (let y = 40; y < 88; y += 1) {
+      for (let x = xStart; x < xEnd; x += 1) {
+        const index = y * 128 + x;
+        if (result.reconstructedAmplitude[index] > 0.7) {
+          total += result.reconstructedPhase[index];
+          count += 1;
+        }
+      }
+    }
+    return total / count;
+  };
+  const leftPhase = meanPhase(20, 48);
+  const rightPhase = meanPhase(80, 108);
+  assert.ok(Math.abs((rightPhase - leftPhase) - Math.PI / 2) < 0.08);
+});
+
+test("digital holography validates sampling, object shape and off-axis carrier separation", () => {
+  for (const shape of ["cross", "rings", "bars", "phase-step"]) {
+    const result = simulateDigitalHologram({ samples: 64, shape, carrierBins: 18, filterRadiusBins: 8 });
+    assert.ok(result.objectAmplitude.some((value) => value > 0.9));
+    assert.ok(result.reconstructedPhase.every(Number.isFinite));
+  }
+  assert.throws(() => simulateDigitalHologram({ samples: 48 }), /power of two/i);
+  assert.throws(() => simulateDigitalHologram({ shape: "triangle" }), /unsupported/i);
+  assert.throws(() => simulateDigitalHologram({ carrierBins: 20, filterRadiusBins: 10 }), /separated/i);
+});
+
+test("grating spectrometer follows the grating equation and resolving-power limit", () => {
+  const result = calculateGratingSpectrometer({ wavelengthNm: 532, groovesPerMm: 600, illuminatedGrooves: 600, order: 1, lineSeparationNm: 0.9 });
+  assert.ok(Math.abs(result.gratingSpacingNm - 1e6 / 600) < 1e-12);
+  assert.ok(Math.abs(Math.sin(result.centralAngleDeg * Math.PI / 180) - 532 / result.gratingSpacingNm) < 1e-12);
+  assert.equal(result.resolvingPower, 600);
+  assert.ok(Math.abs(result.minimumSeparationNm - 532 / 600) < 1e-12);
+  assert.equal(result.resolved, true);
+  assert.ok(result.angularDispersionDegPerNm > 0);
+  assert.equal(result.lineAnglesDeg.length, 2);
+});
+
+test("finite grating profile distinguishes resolved and unresolved close spectral lines", () => {
+  const unresolved = calculateGratingSpectrometer({ lineSeparationNm: 0.2 });
+  const resolved = calculateGratingSpectrometer({ lineSeparationNm: 1.5 });
+  assert.equal(unresolved.resolved, false);
+  assert.equal(resolved.resolved, true);
+  assert.equal(resolved.wavelengthAxisNm.length, 1601);
+  assert.ok(resolved.wavelengthAxisNm.every((value, index, array) => index === 0 || value > array[index - 1]));
+  assert.ok(resolved.intensity.every((value) => Number.isFinite(value) && value >= 0 && value <= 1.000001));
+  assert.throws(() => calculateGratingSpectrometer({ wavelengthNm: 700, groovesPerMm: 700, order: 3 }), /not propagating/i);
+  assert.throws(() => calculateGratingSpectrometer({ illuminatedGrooves: 1 }), /at least two/i);
+});
+
+test("Gaussian beam reproduces the waist, Rayleigh range and divergence relations", () => {
+  const wavelengthNm = 1000;
+  const waistUm = 100;
+  const rayleighMm = Math.PI * waistUm ** 2 / (wavelengthNm / 1000) / 1000;
+  const atWaist = calculateGaussianBeam({ wavelengthNm, waistUm, zMm: 0, m2: 1 });
+  assert.ok(Math.abs(atWaist.rayleighRangeMm - rayleighMm) < 1e-12);
+  assert.equal(atWaist.beamRadiusUm, waistUm);
+  assert.equal(atWaist.wavefrontRadiusMm, Infinity);
+  assert.equal(atWaist.gouyPhaseDeg, 0);
+  assert.ok(Math.abs(atWaist.divergenceMrad - (wavelengthNm / 1000) / (Math.PI * waistUm) * 1000) < 1e-12);
+  assert.equal(atWaist.radialIntensity[0], 1);
+  assert.ok(Math.abs(atWaist.radialIntensity.at(-1) - Math.exp(-18)) < 1e-12);
+});
+
+test("Gaussian beam has sqrt(2) radius and 45 degree Gouy phase at one Rayleigh range", () => {
+  const wavelengthNm = 1000;
+  const waistUm = 100;
+  const rayleighMm = Math.PI * waistUm ** 2 / (wavelengthNm / 1000) / 1000;
+  const result = calculateGaussianBeam({ wavelengthNm, waistUm, zMm: rayleighMm, m2: 1 });
+  assert.ok(Math.abs(result.beamRadiusUm - Math.SQRT2 * waistUm) < 1e-10);
+  assert.ok(Math.abs(result.gouyPhaseDeg - 45) < 1e-10);
+  assert.ok(Math.abs(result.wavefrontRadiusMm - 2 * rayleighMm) < 1e-10);
+  assert.ok(result.propagationZMm[0] <= -rayleighMm * 2.5);
+  assert.ok(result.propagationZMm.at(-1) >= rayleighMm * 2.5);
+});
+
+test("Gaussian beam M-squared broadens divergence and extends the propagation plot to the selected z", () => {
+  const ideal = calculateGaussianBeam({ wavelengthNm: 532, waistUm: 80, zMm: 0, m2: 1 });
+  const degraded = calculateGaussianBeam({ wavelengthNm: 532, waistUm: 80, zMm: 500, m2: 2 });
+  assert.ok(degraded.divergenceMrad > ideal.divergenceMrad);
+  assert.ok(degraded.rayleighRangeMm < ideal.rayleighRangeMm);
+  assert.ok(degraded.propagationZMm.at(-1) >= 500);
+  assert.ok(degraded.propagationRadiusUm.every(Number.isFinite));
+  assert.throws(() => calculateGaussianBeam({ wavelengthNm: 0 }), /must be positive/i);
+  assert.throws(() => calculateGaussianBeam({ m2: 0.9 }), /M² must be at least one/i);
+});
+
+test("new holography, spectroscopy and Gaussian controls are translated in all interface languages", async () => {
+  const html = await readFile(new URL("index.html", ROOT), "utf8");
+  const app = await readFile(new URL("assets/js/app.js", ROOT), "utf8");
+  for (const id of ["advanced-optics", "holo-object-canvas", "holo-recording-canvas", "holo-reconstruction-canvas", "spectrometer-canvas", "gaussian-beam-canvas", "gaussian-profile-canvas"]) {
+    assert.ok(html.includes(id), `Missing advanced optics interface element: ${id}`);
+  }
+  for (const fn of ["simulateDigitalHologram", "calculateGratingSpectrometer", "calculateGaussianBeam"]) {
+    assert.ok(app.includes(fn), `App does not use ${fn}`);
+  }
+  for (const key of ["holographyTitle", "spectrometerTitle", "gaussianTitle", "specResolution", "gaussianRayleigh", "canvasHoloRecording"]) {
+    assert.ok(TRANSLATIONS.es[key] && TRANSLATIONS.fr[key] && TRANSLATIONS.en[key], `Missing translation: ${key}`);
+  }
+});
+
+test("README uses GitHub-compatible math blocks and explains the formula rendering convention in three languages", async () => {
+  const readme = await readFile(new URL("README.md", ROOT), "utf8");
+  const mathBlocks = [...readme.matchAll(/^```math\n[\s\S]*?^```$/gm)];
+  assert.ok(mathBlocks.length >= 15, "Expected display math blocks across ES, FR and EN");
+  assert.equal((readme.match(/^```math$/gm) ?? []).length, mathBlocks.length, "Every math fence must be closed");
+  assert.doesNotMatch(readme, /^\\\\?\[|^\\\\?\(/m, "Use GitHub math fences rather than bracket delimiters");
+  for (const required of ["## Español", "## Français", "## English", "MathJax", "hologramme", "Gaussian beams", "\\Delta\\lambda", "M^2"]) {
+    assert.ok(readme.includes(required), `README is missing ${required}`);
   }
 });

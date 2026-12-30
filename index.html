@@ -27,6 +27,7 @@
       <a href="#experiments" data-i18n="navExperiments">Experimentos</a>
       <a href="#fourier-2d" data-i18n="navFourier2D">Óptica 2D</a>
       <a href="#interferometry" data-i18n="navInterferometry">Interferometría y polarización</a>
+      <a href="#advanced-optics" data-i18n="navAdvanced">Holografía y espectroscopia</a>
       <a href="https://github.com/amurlaniakea/Fourier-Optics-Bench" target="_blank" rel="noopener noreferrer" data-i18n="navRepository">Código fuente</a>
     </nav>
     <div class="top-actions">
@@ -276,6 +277,56 @@
             </div>
           </div>
           <p class="model-note" data-i18n="polModelNote">Cálculo ideal con vectores de Jones: entrada lineal, una placa retardadora sin absorción y un analizador lineal. La convención de fase es E(t)=Re{E exp(−iωt)}.</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="advanced-optics" class="learning-section advanced-optics-section">
+      <div class="section-heading"><div><p class="section-kicker" data-i18n="sectionAdvanced">11 / HOLOGRAFÍA · ESPECTROSCOPIA · HACES</p><h2 data-i18n="advancedTitle">Holografía, espectroscopia y haces Gaussianos</h2><p class="section-intro" data-i18n="advancedIntro">Registra y reconstruye un holograma fuera de eje, separa líneas espectrales con una red y explora la propagación de un haz láser gaussiano.</p></div><span class="section-number">DIGITAL · DISPERSIÓN · PARAXIAL</span></div>
+      <div class="physics-module-grid advanced-science-grid">
+        <article class="panel physics-module physics-holography">
+          <div class="panel-heading"><div><p class="panel-index">15 — HOLOGRAFÍA DIGITAL</p><h3 data-i18n="holographyTitle">Registro y reconstrucción holográfica</h3></div><span class="mini-number">H = |O + R|²</span></div>
+          <p class="module-description" data-i18n="holographyIntro">Interfiere un objeto complejo con una referencia inclinada. La FFT selecciona una banda lateral fuera de eje y recupera amplitud y fase.</p>
+          <div class="module-controls">
+            <div class="control-group"><div class="control-label"><label for="holo-object" data-i18n="holoObject">Objeto de prueba</label></div><select id="holo-object" class="mode-select"><option value="cross" data-i18n="holoCross">Cruz</option><option value="rings" data-i18n="holoRings">Anillos</option><option value="bars" data-i18n="holoBars">Tres barras</option><option value="phase-step" data-i18n="holoPhaseStep">Escalón de fase</option></select></div>
+            <div class="control-group"><div class="control-label"><label for="holo-carrier" data-i18n="holoCarrier">Portadora de referencia</label><output id="holo-carrier-value" for="holo-carrier">26 bins</output></div><input id="holo-carrier" type="range" min="18" max="40" step="1" value="26"></div>
+            <div class="control-group"><div class="control-label"><label for="holo-phase" data-i18n="holoReferencePhase">Fase de referencia</label><output id="holo-phase-value" for="holo-phase">0°</output></div><input id="holo-phase" type="range" min="0" max="360" step="5" value="0"></div>
+          </div>
+          <div class="physics-metrics three-metrics"><div class="physics-metric"><span data-i18n="holoSideband">Banda lateral aislada</span><strong id="holo-sideband-value">317 bins</strong></div><div class="physics-metric"><span data-i18n="holoSamples">Muestreo</span><strong>128 × 128</strong></div><div class="physics-metric"><span data-i18n="holoMethod">Reconstrucción</span><strong>FFT 2D</strong></div></div>
+          <div class="advanced-map-grid">
+            <div class="module-visual"><div class="screen-label"><span data-i18n="holoObjectCanvas">OBJETO</span><span>O(x,y)</span></div><canvas id="holo-object-canvas" class="map-canvas" role="img" aria-label="Digital holography test object" data-i18n-aria="canvasHoloObject"></canvas></div>
+            <div class="module-visual"><div class="screen-label"><span data-i18n="holoRecordingCanvas">HOLOGRAMA REGISTRADO</span><span>H(x,y)</span></div><canvas id="holo-recording-canvas" class="map-canvas" role="img" aria-label="Off-axis digital hologram intensity" data-i18n-aria="canvasHoloRecording"></canvas></div>
+            <div class="module-visual"><div class="screen-label"><span data-i18n="holoReconstructionCanvas">FASE RECONSTRUIDA</span><span>arg O</span></div><canvas id="holo-reconstruction-canvas" class="map-canvas" role="img" aria-label="Reconstructed phase of the complex object field" data-i18n-aria="canvasHoloReconstruction"></canvas></div>
+          </div>
+          <p class="model-note" data-i18n="holoModelNote">Modelo sintético coherente y monocromático. Se aísla una banda lateral de |O+R|² y se demodula con la referencia; el filtrado finito limita el detalle recuperable.</p>
+        </article>
+
+        <article class="panel physics-module physics-spectrometer">
+          <div class="panel-heading"><div><p class="panel-index">16 — ESPECTROSCOPIA DE RED</p><h3 data-i18n="spectrometerTitle">Espectrómetro de difracción</h3></div><span class="mini-number">mλ = d(sin α + sin β)</span></div>
+          <p class="module-description" data-i18n="spectrometerIntro">Ajusta la densidad de líneas y el número de surcos iluminados. Compara dos líneas cercanas con el límite de resolución de una red ideal.</p>
+          <div class="module-controls">
+            <div class="control-group"><div class="control-label"><label for="spec-density" data-i18n="grooveDensity">Densidad de surcos</label><output id="spec-density-value" for="spec-density">600 líneas/mm</output></div><input id="spec-density" type="range" min="300" max="700" step="10" value="600"></div>
+            <div class="control-group"><div class="control-label"><label for="spec-grooves" data-i18n="illuminatedGrooves">Surcos iluminados</label><output id="spec-grooves-value" for="spec-grooves">600</output></div><input id="spec-grooves" type="range" min="100" max="2000" step="50" value="600"></div>
+            <div class="control-group"><div class="control-label"><label for="spec-separation" data-i18n="lineSeparation">Separación de las líneas</label><output id="spec-separation-value" for="spec-separation">0.90 nm</output></div><input id="spec-separation" type="range" min="0.1" max="3" step="0.05" value="0.9"></div>
+            <div class="control-group"><div class="control-label"><label for="spec-order" data-i18n="diffractionOrder">Orden de difracción</label></div><select id="spec-order" class="mode-select"><option value="1" selected>1</option><option value="2">2</option></select></div>
+          </div>
+          <div class="physics-metrics three-metrics"><div class="physics-metric"><span data-i18n="specAngle">Ángulo central</span><strong id="spec-angle-value">18.61°</strong></div><div class="physics-metric"><span data-i18n="specResolution">Resolución mínima Δλ</span><strong id="spec-resolution-value">0.887 nm</strong></div><div class="physics-metric"><span data-i18n="specStatus">Separación de líneas</span><strong id="spec-status-value">Resueltas</strong></div></div>
+          <div class="module-visual"><div class="screen-label"><span data-i18n="specSpectrumTitle">DOBLETE ESPECTRAL · PERFIL DE RED</span><span>I(λ)</span></div><canvas id="spectrometer-canvas" class="physics-chart" role="img" aria-label="Simulated diffraction grating two-line spectrum" data-i18n-aria="canvasSpectrometer"></canvas></div>
+          <p class="model-note" data-i18n="spectrometerModelNote">Incidencia normal, red uniforme ideal y perfil de N surcos finitos. El poder de resolución de Rayleigh es R = mN; no se incluyen eficiencia de blazo, aberraciones ni ruido del detector.</p>
+        </article>
+
+        <article class="panel physics-module physics-gaussian">
+          <div class="panel-heading"><div><p class="panel-index">17 — ÓPTICA GAUSSIANA</p><h3 data-i18n="gaussianTitle">Propagación de un haz gaussiano</h3></div><span class="mini-number">w(z) = w₀√(1 + (z/zR)²)</span></div>
+          <p class="module-description" data-i18n="gaussianIntro">Explora cómo se abre un haz desde su cintura. La longitud de Rayleigh, la divergencia y el parámetro M² conectan el enfoque con el campo lejano.</p>
+          <div class="module-controls">
+            <div class="control-group"><div class="control-label"><label for="gauss-waist" data-i18n="gaussianWaist">Radio de cintura w₀</label><output id="gauss-waist-value" for="gauss-waist">120 µm</output></div><input id="gauss-waist" type="range" min="30" max="250" step="5" value="120"></div>
+            <div class="control-group"><div class="control-label"><label for="gauss-distance" data-i18n="gaussianDistance">Distancia desde la cintura</label><output id="gauss-distance-value" for="gauss-distance">0 mm</output></div><input id="gauss-distance" type="range" min="0" max="500" step="1" value="0"></div>
+            <div class="control-group"><div class="control-label"><label for="gauss-m2" data-i18n="gaussianM2">Calidad del haz M²</label><output id="gauss-m2-value" for="gauss-m2">1.0</output></div><input id="gauss-m2" type="range" min="1" max="3" step="0.1" value="1"></div>
+          </div>
+          <div class="physics-metrics three-metrics"><div class="physics-metric"><span data-i18n="gaussianRayleigh">Longitud de Rayleigh</span><strong id="gauss-rayleigh-value">—</strong></div><div class="physics-metric"><span data-i18n="gaussianDivergence">Divergencia θ</span><strong id="gauss-divergence-value">—</strong></div><div class="physics-metric"><span data-i18n="gaussianCurrentRadius">Radio actual w(z)</span><strong id="gauss-radius-value">—</strong></div></div>
+          <div class="module-visual"><div class="screen-label"><span data-i18n="gaussianEvolution">EVOLUCIÓN DEL RADIO DEL HAZ</span><span>w(z)</span></div><canvas id="gaussian-beam-canvas" class="physics-chart" role="img" aria-label="Gaussian beam radius along propagation distance" data-i18n-aria="canvasGaussianBeam"></canvas></div>
+          <div class="module-visual"><div class="screen-label"><span data-i18n="gaussianProfile">PERFIL RADIAL DE INTENSIDAD</span><span>I(r) / I(0)</span></div><canvas id="gaussian-profile-canvas" class="physics-chart compact-chart" role="img" aria-label="Gaussian beam radial intensity profile" data-i18n-aria="canvasGaussianProfile"></canvas></div>
+          <p class="model-note" data-i18n="gaussianModelNote">Haz TEM₀₀ para M² = 1; M² mayor que uno se incorpora como factor efectivo en la divergencia. Modelo paraxial, en espacio libre y sin lentes ni aberraciones.</p>
         </article>
       </div>
     </section>
