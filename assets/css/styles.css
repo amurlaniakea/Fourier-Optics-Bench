@@ -385,3 +385,19 @@ body { font-size: 16px; line-height: 1.65; }
   .advanced-map-grid .module-visual { padding: 11px; }
   .map-canvas { max-height: 260px; }
 }
+
+
+/* v0.6.0 — optical coherence and introductory quantum-optics teaching labs. */
+.quantum-section { border-top: 1px solid var(--line); margin-top: 18px; }
+.quantum-grid .physics-module { min-width: 0; }
+.quantum-coherence { --module-accent: var(--accent); }
+.quantum-single-photon { --module-accent: var(--violet); }
+.quantum-statistics { --module-accent: var(--amber); grid-column: 1 / -1; }
+.complementarity-readout { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin: 13px 0 0; padding: 12px 14px; border: 1px solid var(--line); border-radius: 9px; background: var(--panel-raised); color: var(--muted); font-size: 13px; }
+.complementarity-readout strong { color: var(--module-accent, var(--accent)); font-size: 17px; font-variant-numeric: tabular-nums; }
+.photon-bars { height: 260px; }
+@media (max-width: 760px) {
+  .quantum-statistics { grid-column: auto; }
+  .complementarity-readout { align-items: flex-start; flex-direction: column; }
+  .photon-bars { height: 230px; }
+}

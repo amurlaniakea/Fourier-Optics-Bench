@@ -3,7 +3,7 @@
 
 # Scientific references / Referencias científicas / Références scientifiques
 
-This bibliography documents the scientific basis and teaching scope of Fourier-Optics-Bench. It covers scalar diffraction, Fresnel and Fraunhofer propagation, Fourier optics, interferometry, polarization, digital holography, grating spectroscopy, and Gaussian-beam propagation. The software itself has no assigned DOI.
+This bibliography documents the scientific basis and teaching scope of Fourier-Optics-Bench. It covers scalar diffraction, Fresnel and Fraunhofer propagation, Fourier optics, interferometry, polarization, digital holography, grating spectroscopy, Gaussian-beam propagation, first-order optical coherence, single-photon path complementarity, and single-mode photon statistics. The project has a Zenodo concept DOI (10.5281/zenodo.25799519); the v0.6.0 version-specific DOI will be added after Zenodo archives that release.
 
 ## Primary scientific references with DOI
 
@@ -55,6 +55,20 @@ This bibliography documents the scientific basis and teaching scope of Fourier-O
 
 23. **TU Delft.** “Polarisation.” *Interactive Optics*, Chapter 4. [Open interactive textbook](https://interactivetextbooks.tudelft.nl/interactive-optics/content/Chap4_Polarisation/Polarization_2022_01Clean.html). Jones matrices and retarders, including quarter- and half-wave plates.
 
+## Quantum optics and coherence references
+
+24. **Glauber, R. J. (1963).** “The Quantum Theory of Optical Coherence.” *Physical Review*, 130, 2529–2539. DOI: [10.1103/PhysRev.130.2529](https://doi.org/10.1103/PhysRev.130.2529). Defines the hierarchy of optical field correlation functions and the quantum theory of coherence.
+
+25. **Glauber, R. J. (1963).** “Coherent and Incoherent States of the Radiation Field.” *Physical Review*, 131, 2766–2788. DOI: [10.1103/PhysRev.131.2766](https://doi.org/10.1103/PhysRev.131.2766). Quantum descriptions of coherent and incoherent radiation fields and photon statistics.
+
+26. **Englert, B.-G. (1996).** “Fringe Visibility and Which-Way Information: An Inequality.” *Physical Review Letters*, 77, 2154–2157. DOI: [10.1103/PhysRevLett.77.2154](https://doi.org/10.1103/PhysRevLett.77.2154). Quantifies the complementarity bound between fringe visibility and path distinguishability.
+
+27. **Hanbury Brown, R., & Twiss, R. Q. (1956).** “Correlation between Photons in two Coherent Beams of Light.” *Nature*, 177, 27–29. DOI: [10.1038/177027a0](https://doi.org/10.1038/177027a0). Foundational photon-correlation experiment and intensity-interferometry context.
+
+28. **Mandel, L., & Wolf, E. (1995).** *Optical Coherence and Quantum Optics*. Cambridge University Press. DOI: [10.1017/CBO9781139644105](https://doi.org/10.1017/CBO9781139644105). Comprehensive reference for classical optical coherence, correlation functions and quantum optics.
+
+29. **KTH Royal Institute of Technology.** *Quantum Photonics — Lecture Notes*, Chapter 3: Photon Statistics. [Open lecture notes PDF](https://www.kth.se/social/files/6632727f51b1775ccc015ca6/quantum-photonics-lecture-notes.pdf). Single-mode coherent, thermal and Fock photon-number distributions and their second-order correlations.
+
 ## Documentation reference
 
 - **GitHub.** [Writing mathematical expressions](https://docs.github.com/en/get-started/writing-on-github/working-with-advanced-formatting/writing-mathematical-expressions). Official documentation for inline `$...$` expressions and display equations in fenced `math` blocks.
@@ -63,22 +77,25 @@ This bibliography documents the scientific basis and teaching scope of Fourier-O
 
 | Simulator element | Mathematical basis | Supporting source |
 |---|---|---|
-| Single-slit envelope | $\operatorname{sinc}^2(\pi a\sin\theta/\lambda)$ | 1, 15, 17 |
+| Single-slit envelope | $(\sin\alpha/\alpha)^2, with α=πa sinθ/λ$ | 1, 15, 17 |
 | Equally spaced N-slit array | Single-slit envelope multiplied by the array factor | 2, 15 |
 | Fraunhofer mode | Far-field complex amplitude from the Fourier transform of the aperture | 1, 3, 15 |
 | Fresnel mode | Paraxial transfer function $\exp(-i\pi\lambda z f_x^2)$ | 1, 5, 15 |
 | Young fringe spacing | $\Delta x\approx\lambda L/d$ | 3, 15, 16 |
 | Fresnel-number indicator | $N_F=(a/2)^2/(\lambda L)$ for full slit width $a$ | 1, 5, 18 |
-| 2D aperture Fraunhofer pattern | $I(f_x,f_y)=|\operatorname{FFT}_2\{t(x,y)\}|^2$ | 3, 15, 20 |
+| 2D aperture Fraunhofer pattern | $I(f_x,f_y)=|\mathrm{FFT}_2\{t(x,y)\}|^2$ | 3, 15, 20 |
 | Circular aperture / Airy pattern | $I(r)/I(0)=[2J_1(v)/v]^2$; first zero $v\approx3.8317$ | 4, 19, 21 |
 | Rayleigh angular limit | $\theta_R\approx1.22\lambda/D$ | 4, 19 |
 | 4f spatial filtering | $U_{out}=\mathcal{F}^{-1}\{H\,\mathcal{F}\{U_{in}\}\}$ | 3, 20 |
 | Michelson fringe displacement | $\Delta(OPL)=2n\Delta x$ | 6, 22 |
 | Fabry–Pérot transmission | Airy function; $\mathcal{F}=4R/(1-R)^2$ | 7, 8 |
-| Jones retarders and analyzer | $J(\theta,\delta)=R(\theta)\operatorname{diag}(1,e^{i\delta})R(-\theta)$ | 9, 10, 23 |
+| Jones retarders and analyzer | $J(\theta,\delta)=R(\theta)\mathrm{diag}(1,e^{i\delta})R(-\theta)$ | 9, 10, 23 |
 | Off-axis digital holography | $H=|O+R|^2$; Fourier-sideband isolation and complex-field reconstruction | 11, 12 |
 | Grating spectrometer | $m\lambda=d(\sin\alpha+\sin\beta)$; resolving power $\mathcal{R}=mN$ | 13 |
 | Gaussian-beam propagation | $z_R=\pi w_0^2/(M^2\lambda)$; $w(z)=w_0\sqrt{1+(z/z_R)^2}$ | 14 |
+| Gaussian-spectrum first-order coherence | $|g^{(1)}(\tau)|=\exp[-(\pi\Delta\nu\tau)^2/(4\ln2)]$; 1/e coherence-length convention | 24, 28 |
+| Single-photon path complementarity | $D^2+V^2\leq1$; ideal pure-marker model saturates the bound | 26 |
+| Single-mode photon statistics | Poisson, geometric thermal and fixed-number Fock distributions; Fano factor and $g^{(2)}(0)$ | 25, 27, 29 |
 
 ## Model scope and reproducibility
 
@@ -86,7 +103,7 @@ The slit bench and Fresnel propagator are one-dimensional and scalar. The 2D ape
 
 The Michelson and Fabry–Pérot modules are ideal scalar interferometers. Michelson assumes two coherent beams with unit visibility; finite coherence length, misalignment, polarization mismatch, beamsplitter imbalance, and arm losses are omitted. Fabry–Pérot assumes two identical, lossless mirrors at normal incidence; coating phase shifts, absorption, dispersion, and angular spread are omitted. The Jones module is a separate monochromatic plane-wave calculation and is not coupled to scalar diffraction.
 
-The holography module creates a synthetic coherent object and tilted plane-wave reference, records $|O+R|^2$, isolates one Fourier sideband, and demodulates it. It does not process camera captures or model sensor noise, saturation, speckle, and aberrations. The spectrometer assumes an ideal uniform reflection grating at normal incidence and two equal-weight spectral lines; the resolving-power relation $\mathcal{R}=mN$ is an ideal limit. Gaussian propagation uses a paraxial Gaussian-beam envelope, with $M^2$ incorporated as an effective propagation factor; it is not a substitute for ISO 11146 beam characterization.
+The holography module creates a synthetic coherent object and tilted plane-wave reference, records $|O+R|^2$, isolates one Fourier sideband, and demodulates it. It does not process camera captures or model sensor noise, saturation, speckle, and aberrations. The spectrometer assumes an ideal uniform reflection grating at normal incidence and two equal-weight spectral lines; the resolving-power relation $\mathcal{R}=mN$ is an ideal limit. Gaussian propagation uses a paraxial Gaussian-beam envelope, with $M^2$ incorporated as an effective propagation factor; it is not a substitute for ISO 11146 beam characterization. The coherence module assumes a narrow Gaussian spectral-intensity profile and defines its coherence length at a 1/e field-correlation amplitude. The single-photon Mach–Zehnder uses a balanced interferometer and a pure path marker, so its parameter choice saturates the Englert complementarity bound rather than exploring every mixed-marker state. Photon statistics are ideal single-mode distributions; the thermal model is geometric (single mode), while multimode thermal light, detector response and loss are not included. The Fano factor and zero-delay $g^{(2)}(0)$ are ensemble predictions, not simulated click-by-click detector records.
 
 Finite sampling, finite computational windows, and paraxial assumptions affect numerical results. These are teaching models rather than full vector Maxwell solvers or metrology-grade instrument models. Fresnel-number regime bands are conservative visual cues, not universal boundaries.
 
@@ -94,8 +111,8 @@ Finite sampling, finite computational windows, and paraxial assumptions affect n
 
 ## Resumen en español
 
-Las referencias principales respaldan la difracción escalar, las aproximaciones de Fresnel y Fraunhofer, la interpretación de Fourier, el filtrado espacial 4f, la interferometría, la polarización, la holografía digital, la espectroscopia con redes y la propagación de haces Gaussianos. Los módulos avanzados son simulaciones idealizadas con alcance y limitaciones descritos arriba. El proyecto no tiene DOI propio asignado.
+Las referencias respaldan la difracción escalar, las aproximaciones de Fresnel y Fraunhofer, la óptica de Fourier, la interferometría, la polarización, la holografía digital, la espectroscopia, los haces gaussianos, la coherencia óptica y la óptica cuántica introductoria. El proyecto dispone del DOI conceptual Zenodo 10.5281/zenodo.25799519; el DOI específico de v0.6.0 se añadirá después de archivar esa versión.
 
 ## Résumé en français
 
-Les références principales étayent la diffraction scalaire, les approximations de Fresnel et Fraunhofer, l’interprétation de Fourier, le filtrage spatial 4f, l’interférométrie, la polarisation, l’holographie numérique, la spectroscopie par réseau et la propagation des faisceaux gaussiens. Les modules avancés sont des simulations idéalisées dont la portée et les limites sont décrites ci-dessus. Le projet ne possède pas de DOI propre.
+Les références étayent la diffraction scalaire, les approximations de Fresnel et Fraunhofer, l’optique de Fourier, l’interférométrie, la polarisation, l’holographie numérique, la spectroscopie, les faisceaux gaussiens, la cohérence optique et l’introduction à l’optique quantique. Le projet possède le DOI conceptuel Zenodo 10.5281/zenodo.25799519 ; le DOI spécifique de v0.6.0 sera ajouté après l’archivage de cette version.

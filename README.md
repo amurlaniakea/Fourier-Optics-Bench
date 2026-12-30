@@ -3,7 +3,7 @@
 
 # Fourier-Optics-Bench
 
-[![Version DOI v0.5.0](https://zenodo.org/badge/DOI/10.5281/zenodo.25799520.svg)](https://doi.org/10.5281/zenodo.25799520)
+[![Previous archived version DOI v0.5.0](https://zenodo.org/badge/DOI/10.5281/zenodo.25799520.svg)](https://doi.org/10.5281/zenodo.25799520)
 [![Concept DOI — all versions](https://zenodo.org/badge/DOI/10.5281/zenodo.25799519.svg)](https://doi.org/10.5281/zenodo.25799519)
 
 **Interactive optics teaching laboratory** · Diffraction · Interference · Fourier optics · Interferometry · Polarization · Digital holography · Spectroscopy · Gaussian beams
@@ -18,7 +18,7 @@ Created by **Pedro Sordo Martínez** (`amurlaniakea`, `amurlaniakea@gmail.com`).
 
 ### Qué es
 
-Fourier-Optics-Bench es un laboratorio virtual de óptica física para docencia. Reúne experimentos de difracción e interferencia, transformadas de Fourier 1D/2D, propagación de Fresnel, resolución de Rayleigh, interferometría, polarización, holografía digital, espectroscopia con redes y haces Gaussianos. Los controles recalculan los modelos en el navegador, sin servicios externos.
+Fourier-Optics-Bench es un laboratorio virtual de óptica física para docencia. Reúne experimentos de difracción e interferencia, transformadas de Fourier 1D/2D, propagación de Fresnel, resolución de Rayleigh, interferometría, polarización, holografía digital, espectroscopia con redes y haces Gaussianos, junto con coherencia óptica, interferencia de fotón único y estadística cuántica de fotones. Los controles recalculan los modelos en el navegador, sin servicios externos.
 
 ### Módulos educativos
 
@@ -30,6 +30,9 @@ Fourier-Optics-Bench es un laboratorio virtual de óptica física para docencia.
 - **Holografía digital:** generación de un holograma sintético fuera de eje, selección de una banda lateral en Fourier y reconstrucción del campo complejo.
 - **Espectroscopia:** ecuación de red, dispersión angular, poder de resolución y comparación de dos líneas espectrales próximas.
 - **Haces Gaussianos:** cintura, longitud de Rayleigh, divergencia, radio del haz, curvatura del frente de onda y factor de calidad $M^2$.
+- **Coherencia óptica:** envolvente de coherencia de primer orden para espectro gaussiano, longitud de coherencia a 1/e y visibilidad con brazos de intensidad desigual.
+- **Interferencia de fotón único:** Mach–Zehnder ideal, probabilidades de detección y complementariedad entre distinguibilidad de camino y visibilidad.
+- **Estadística de fotones:** distribuciones de Poisson, térmica monomodo y Fock; varianza, factor de Fano y correlación de segundo orden.
 
 ### Uso local
 
@@ -95,9 +98,22 @@ w(z)=w_0\sqrt{1+\left(\frac{z}{z_R}\right)^2},\qquad
 
 El perfil radial de intensidad relativo al eje es $I(r,z)/I(0,z)=\exp[-2r^2/w(z)^2]$. Para $M^2=1$ corresponde al modo fundamental TEM$_{00}$; en esta demostración $M^2>1$ se incorpora como factor efectivo en la propagación. La aproximación es paraxial y no sustituye una caracterización ISO 11146 de un haz real.
 
+
+Para un espectro de intensidad gaussiano de ancho FWHM Δλ (aproximación de banda estrecha), la envolvente temporal de coherencia es:
+
+```math
+|g^{(1)}(\tau)|=\exp\left[-\frac{(\pi\Delta\nu\,\tau)^2}{4\ln 2}\right],\qquad
+\Delta\nu\approx\frac{c\,\Delta\lambda}{\lambda_0^2}.
+```
+
+En este laboratorio, la longitud de coherencia se define por $|g^{(1)}|=e^{-1}$: $L_c=2\sqrt{\ln 2}\,c/(\pi\Delta\nu)$. Para dos brazos con relación de intensidades $r=I_2/I_1$, la visibilidad es $V=2\sqrt{r}|g^{(1)}|/(1+r)$.
+
+En el Mach–Zehnder de un fotón con un marcador puro de camino, la probabilidad de salida es $P(D_0)=[1+V\cos\phi]/2$ y $V=\sqrt{1-D^2}$; por tanto, el modelo ideal satura $D^2+V^2=1$.
+
+Para un modo con número medio $\mu$, las distribuciones ideales son Poissoniana $P_n=e^{-\mu}\mu^n/n!$, térmica monomodo $P_n=\mu^n/(1+\mu)^{n+1}$ y de Fock $P_n=\delta_{n,N}$. Sus valores $g^{(2)}(0)$ son, respectivamente, 1, 2 y $1-1/N$ para $N\geq1$.
 ### Alcance y límites
 
-Los modelos son educativos e idealizados. Las simulaciones de difracción y holografía son escalares, monocromáticas y coherentes; las máscaras y transformadas son discretas y de tamaño finito. La holografía reconstruye una única banda lateral sintética, no procesa capturas de cámara ni estima ruido experimental. El espectrómetro asume una red uniforme ideal, incidencia normal y líneas coherentes de igual peso; el criterio $\mathcal{R}=mN$ es el límite teórico clásico. El haz gaussiano usa la aproximación paraxial y un parámetro $M^2$ efectivo. Los módulos de Jones, interferometría y propagación escalar se mantienen como cálculos separados, sin acoplamiento vectorial completo.
+Los módulos de coherencia y óptica cuántica utilizan un espectro gaussiano de banda estrecha y modelos de un solo modo. El marcador de camino se considera puro y el Mach–Zehnder está equilibrado; la estadística térmica es monomodo. No se modelan correlaciones espaciales multimodo, detección imperfecta ni un estado cuántico general. Los modelos son educativos e idealizados. Las simulaciones de difracción y holografía son escalares, monocromáticas y coherentes; las máscaras y transformadas son discretas y de tamaño finito. La holografía reconstruye una única banda lateral sintética, no procesa capturas de cámara ni estima ruido experimental. El espectrómetro asume una red uniforme ideal, incidencia normal y líneas coherentes de igual peso; el criterio $\mathcal{R}=mN$ es el límite teórico clásico. El haz gaussiano usa la aproximación paraxial y un parámetro $M^2$ efectivo. Los módulos de Jones, interferometría y propagación escalar se mantienen como cálculos separados, sin acoplamiento vectorial completo.
 
 ### Idiomas, accesibilidad y desarrollo
 
@@ -114,7 +130,7 @@ GitHub representa las fórmulas Markdown mediante MathJax. Este README utiliza `
 
 ### Citar el software y DOI de Zenodo
 
-La versión **v0.5.0** está archivada en Zenodo. Para citar exactamente esta entrega y reproducir sus resultados, utiliza el DOI de versión: [10.5281/zenodo.25799520](https://doi.org/10.5281/zenodo.25799520). Para citar el proyecto sin fijar una versión concreta, utiliza el DOI conceptual [10.5281/zenodo.25799519](https://doi.org/10.5281/zenodo.25799519), que representa todas las versiones y resuelve siempre a la última. El DOI versionado también está registrado en `CITATION.cff`.
+La versión **v0.5.0** es la última entrega archivada en Zenodo; la **v0.6.0** está preparada para su publicación. Para citar exactamente la versión 0.5.0 y reproducir sus resultados, utiliza su DOI histórico: [10.5281/zenodo.25799520](https://doi.org/10.5281/zenodo.25799520). Para citar el proyecto sin fijar una versión concreta, utiliza el DOI conceptual [10.5281/zenodo.25799519](https://doi.org/10.5281/zenodo.25799519), que representa todas las versiones y resuelve siempre a la última. El DOI específico de la versión 0.6.0 se incorporará a `CITATION.cff` mediante un parche posterior cuando Zenodo archive esa release.
 
 ### Autoría y licencia
 
@@ -140,6 +156,9 @@ Fourier-Optics-Bench est un laboratoire virtuel d’optique physique destiné à
 - **Holographie numérique :** génération d’un hologramme synthétique hors axe, sélection d’une bande latérale de Fourier et reconstruction du champ complexe.
 - **Spectroscopie :** équation du réseau, dispersion angulaire, pouvoir de résolution et comparaison de deux raies proches.
 - **Faisceaux gaussiens :** waist, longueur de Rayleigh, divergence, rayon du faisceau, courbure du front d’onde et facteur de qualité $M^2$.
+- **Cohérence optique :** enveloppe gaussienne de cohérence du premier ordre, longueur de cohérence à 1/e et visibilité pour des intensités de bras inégales.
+- **Interférence à photon unique :** interféromètre de Mach–Zehnder idéal, probabilités de détection et complémentarité entre distinguabilité du chemin et visibilité.
+- **Statistiques des photons :** distributions de Poisson, thermique monomode et Fock ; variance, facteur de Fano et corrélation du second ordre.
 
 ### Utilisation locale et tests
 
@@ -198,9 +217,22 @@ w(z)=w_0\sqrt{1+\left(\frac{z}{z_R}\right)^2},\qquad
 
 Le profil radial relatif à l’axe vaut $I(r,z)/I(0,z)=\exp[-2r^2/w(z)^2]$. Pour $M^2=1$, il s’agit du mode fondamental TEM$_{00}$ ; les valeurs supérieures sont utilisées ici comme facteur effectif. Cette approximation paraxiale ne remplace pas une caractérisation ISO 11146 d’un faisceau réel.
 
+
+Pour un spectre d’intensité gaussien de largeur FWHM Δλ (approximation à bande étroite), l’enveloppe temporelle de cohérence est :
+
+```math
+|g^{(1)}(\tau)|=\exp\left[-\frac{(\pi\Delta\nu\,\tau)^2}{4\ln 2}\right],\qquad
+\Delta\nu\approx\frac{c\,\Delta\lambda}{\lambda_0^2}.
+```
+
+Dans ce laboratoire, la longueur de cohérence est définie par $|g^{(1)}|=e^{-1}$ : $L_c=2\sqrt{\ln 2}\,c/(\pi\Delta\nu)$. Pour deux bras de rapport d’intensité $r=I_2/I_1$, la visibilité vaut $V=2\sqrt{r}|g^{(1)}|/(1+r)$.
+
+Dans le Mach–Zehnder à photon unique avec marqueur pur du chemin, la probabilité de sortie est $P(D_0)=[1+V\cos\phi]/2$ et $V=\sqrt{1-D^2}$ ; le modèle idéal sature donc $D^2+V^2=1$.
+
+Pour un mode de nombre moyen $\mu$, les distributions idéales sont Poissonienne $P_n=e^{-\mu}\mu^n/n!$, thermique monomode $P_n=\mu^n/(1+\mu)^{n+1}$ et de Fock $P_n=\delta_{n,N}$. Le facteur de Fano est $F=\mathrm{Var}(n)/\mu$ et la corrélation du second ordre à délai nul est $g^{(2)}(0)=\langle n(n-1)\rangle/\mu^2$. Les cas cohérent, thermique et de Fock donnent respectivement $(F,g^{(2)}(0))=(1,1)$, $(\mu+1,2)$ et $(0,1-1/N)$ pour $N\geq1$.
 ### Portée et limites
 
-Les modèles sont idéalisés et pédagogiques. La diffraction et l’holographie sont scalaires, monochromatiques et cohérentes ; les ouvertures et les transformées sont discrètes et de taille finie. L’holographie reconstruit une bande latérale synthétique et ne traite pas de véritables images de caméra. Le spectromètre suppose un réseau uniforme idéal, une incidence normale et deux raies de même poids ; $\mathcal{R}=mN$ est la limite théorique classique. Le faisceau gaussien utilise l’approximation paraxiale et un facteur $M^2$ effectif. Les calculs de Jones, d’interférométrie et de propagation scalaire restent séparés, sans propagation vectorielle couplée complète.
+Les modules de cohérence et d’optique quantique utilisent un spectre gaussien à bande étroite et des modèles monomodes. Le marqueur de chemin est pur et le Mach–Zehnder équilibré ; les statistiques thermiques sont monomodes. Les corrélations spatiales multimodes, la détection imparfaite et les états quantiques généraux ne sont pas modélisés. Les modèles sont idéalisés et pédagogiques. La diffraction et l’holographie sont scalaires, monochromatiques et cohérentes ; les ouvertures et les transformées sont discrètes et de taille finie. L’holographie reconstruit une bande latérale synthétique et ne traite pas de véritables images de caméra. Le spectromètre suppose un réseau uniforme idéal, une incidence normale et deux raies de même poids ; $\mathcal{R}=mN$ est la limite théorique classique. Le faisceau gaussien utilise l’approximation paraxiale et un facteur $M^2$ effectif. Les calculs de Jones, d’interférométrie et de propagation scalaire restent séparés, sans propagation vectorielle couplée complète.
 
 ### Langues, accessibilité et développement
 
@@ -217,7 +249,7 @@ GitHub utilise MathJax dans Markdown. Ce README utilise `$...$` pour les express
 
 ### Citation du logiciel et DOI Zenodo
 
-La version **v0.5.0** est archivée dans Zenodo. Pour citer précisément cette version et assurer la reproductibilité, utilisez le DOI de version : [10.5281/zenodo.25799520](https://doi.org/10.5281/zenodo.25799520). Pour citer le projet sans fixer une version particulière, utilisez le DOI conceptuel [10.5281/zenodo.25799519](https://doi.org/10.5281/zenodo.25799519), qui représente toutes les versions et renvoie toujours à la plus récente. Le DOI de version est également enregistré dans `CITATION.cff`.
+La version **v0.5.0** est la dernière livraison archivée dans Zenodo ; la **v0.6.0** est prête pour sa publication. Pour citer précisément la version 0.5.0, utilisez son DOI historique : [10.5281/zenodo.25799520](https://doi.org/10.5281/zenodo.25799520). Pour citer le projet sans fixer une version particulière, utilisez le DOI conceptuel [10.5281/zenodo.25799519](https://doi.org/10.5281/zenodo.25799519), qui représente toutes les versions et renvoie toujours à la plus récente. Le DOI propre à la version 0.6.0 sera ajouté à `CITATION.cff` par un patch ultérieur lorsque Zenodo aura archivé cette release.
 
 ### Auteur et licence
 
@@ -231,7 +263,7 @@ Copyright © 2026 Pedro Sordo Martínez. Ce projet est distribué sous les terme
 
 ### Overview
 
-Fourier-Optics-Bench is a virtual physical-optics laboratory for teaching. It combines diffraction and interference, 1D/2D Fourier transforms, Fresnel propagation, Rayleigh resolution, interferometry, polarization, digital holography, grating spectroscopy, and Gaussian-beam propagation. Controls recalculate the models in the browser without external services.
+Fourier-Optics-Bench is a virtual physical-optics laboratory for teaching. It combines diffraction and interference, 1D/2D Fourier transforms, Fresnel propagation, Rayleigh resolution, interferometry, polarization, digital holography, grating spectroscopy, Gaussian-beam propagation, optical coherence, single-photon interference and quantum photon statistics. Controls recalculate the models in the browser without external services.
 
 ### Teaching modules
 
@@ -243,6 +275,9 @@ Fourier-Optics-Bench is a virtual physical-optics laboratory for teaching. It co
 - **Digital holography:** synthetic off-axis hologram recording, Fourier-sideband selection, and complex-field reconstruction.
 - **Spectroscopy:** grating equation, angular dispersion, resolving power, and comparison of two nearby spectral lines.
 - **Gaussian beams:** waist, Rayleigh range, divergence, beam radius, wavefront curvature, and beam-quality factor $M^2$.
+- **Optical coherence:** first-order Gaussian coherence envelope, 1/e coherence length, and visibility for unequal arm intensities.
+- **Single-photon interference:** ideal Mach–Zehnder interferometer, detector probabilities, and the complementarity of path distinguishability and visibility.
+- **Photon statistics:** Poissonian, single-mode thermal, and Fock distributions; variance, Fano factor, and second-order correlation.
 
 ### Run locally and test
 
@@ -301,9 +336,23 @@ w(z)=w_0\sqrt{1+\left(\frac{z}{z_R}\right)^2},\qquad
 
 The radial intensity relative to the axis is $I(r,z)/I(0,z)=\exp[-2r^2/w(z)^2]$. For $M^2=1$, this is the fundamental TEM$_{00}$ mode; values above one are included as an effective propagation factor. This paraxial approximation is not a substitute for ISO 11146 characterization of a real beam.
 
+
+For a Gaussian spectral-intensity profile with FWHM bandwidth Δλ (narrow-band approximation), the temporal coherence envelope is:
+
+```math
+|g^{(1)}(\tau)|=\exp\left[-\frac{(\pi\Delta\nu\,\tau)^2}{4\ln 2}\right],\qquad
+\Delta\nu\approx\frac{c\,\Delta\lambda}{\lambda_0^2}.
+```
+
+This laboratory defines coherence length at $|g^{(1)}|=e^{-1}$: $L_c=2\sqrt{\ln 2}\,c/(\pi\Delta\nu)$. For two arms with intensity ratio $r=I_2/I_1$, visibility is $V=2\sqrt{r}|g^{(1)}|/(1+r)$.
+
+For a single-photon Mach–Zehnder interferometer with a pure path marker, the output probability is $P(D_0)=[1+V\cos\phi]/2$ and $V=\sqrt{1-D^2}$; the ideal model therefore saturates $D^2+V^2=1$.
+
+For one mode with mean photon number $\mu$, the ideal distributions are Poissonian $P_n=e^{-\mu}\mu^n/n!$, single-mode thermal $P_n=\mu^n/(1+\mu)^{n+1}$, and Fock $P_n=\delta_{n,N}$. The Fano factor is $F=\mathrm{Var}(n)/\mu$ and the zero-delay second-order correlation is $g^{(2)}(0)=\langle n(n-1)\rangle/\mu^2$. The coherent, thermal and Fock cases have $(F,g^{(2)}(0))=(1,1)$, $(\mu+1,2)$ and $(0,1-1/N)$, respectively, for $N\geq1$.
+
 ### Scope and limitations
 
-These are idealized teaching models. Diffraction and holography are scalar, monochromatic and coherent; apertures and transforms are discretely sampled and finite. The holography module reconstructs a synthetic sideband rather than processing camera captures. The spectrometer assumes an ideal uniform grating, normal incidence and two equal-weight lines; $\mathcal{R}=mN$ is the classical theoretical limit. Gaussian propagation uses the paraxial approximation and an effective $M^2$ factor. Jones, interferometry and scalar propagation remain separate calculations; there is no fully coupled vector Maxwell solver.
+The coherence and quantum-optics modules use a narrow-band Gaussian spectrum and single-mode state models. The path marker is pure and the Mach–Zehnder is balanced; thermal statistics are single-mode. Multimode spatial correlations, imperfect detection and general quantum states are not modelled. These are idealized teaching models. Diffraction and holography are scalar, monochromatic and coherent; apertures and transforms are discretely sampled and finite. The holography module reconstructs a synthetic sideband rather than processing camera captures. The spectrometer assumes an ideal uniform grating, normal incidence and two equal-weight lines; $\mathcal{R}=mN$ is the classical theoretical limit. Gaussian propagation uses the paraxial approximation and an effective $M^2$ factor. Jones, interferometry and scalar propagation remain separate calculations; there is no fully coupled vector Maxwell solver.
 
 ### Languages, accessibility and development
 
@@ -320,7 +369,7 @@ GitHub renders Markdown mathematics with MathJax. This README uses `$...$` for i
 
 ### Cite the software and Zenodo DOIs
 
-Version **v0.5.0** is archived in Zenodo. To cite this exact release and support reproducibility, use its version-specific DOI: [10.5281/zenodo.25799520](https://doi.org/10.5281/zenodo.25799520). To cite the project without selecting a particular release, use the concept DOI [10.5281/zenodo.25799519](https://doi.org/10.5281/zenodo.25799519), which represents all versions and always resolves to the latest one. The version-specific DOI is also recorded in `CITATION.cff`.
+Version **v0.5.0** is the latest release archived in Zenodo; **v0.6.0** is prepared for publication. To cite v0.5.0 exactly, use its historical version-specific DOI: [10.5281/zenodo.25799520](https://doi.org/10.5281/zenodo.25799520). To cite the project without selecting a particular release, use the concept DOI [10.5281/zenodo.25799519](https://doi.org/10.5281/zenodo.25799519), which represents all versions and always resolves to the latest one. The v0.6.0 version-specific DOI will be added to `CITATION.cff` in a follow-up patch after Zenodo archives that release.
 
 ### Author and license
 
@@ -336,6 +385,7 @@ Copyright © 2026 Pedro Sordo Martínez. This project is distributed under the t
 - **GitHub Pages:** <https://amurlaniakea.github.io/Fourier-Optics-Bench/>
 - **Author:** Pedro Sordo Martínez · `amurlaniakea@gmail.com`
 - **License:** AGPL-3.0-or-later
-- **Current release:** v0.5.0
-- **Version DOI (v0.5.0):** <https://doi.org/10.5281/zenodo.25799520>
+- **Current source version:** v0.6.0 (Zenodo archive pending)
+- **Latest archived release:** v0.5.0
+- **Previous version DOI (v0.5.0):** <https://doi.org/10.5281/zenodo.25799520>
 - **Concept DOI (all versions; resolves to latest):** <https://doi.org/10.5281/zenodo.25799519>

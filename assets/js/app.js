@@ -2,7 +2,7 @@
  * Copyright (C) 2026 Pedro Sordo Martínez <amurlaniakea@gmail.com>
  */
 
-import { DEFAULT_CONFIG, calculateTeachingMetrics, simulate, simulateFourier2D, airyIntensityNormalized, calculateRayleigh, calculateMichelson, simulateMichelsonProfile, calculateFabryPerot, simulateFabryPerotSpectrum, calculatePolarization, simulateDigitalHologram, calculateGratingSpectrometer, calculateGaussianBeam } from "./optics.js";
+import { DEFAULT_CONFIG, calculateTeachingMetrics, simulate, simulateFourier2D, airyIntensityNormalized, calculateRayleigh, calculateMichelson, simulateMichelsonProfile, calculateFabryPerot, simulateFabryPerotSpectrum, calculatePolarization, simulateDigitalHologram, calculateGratingSpectrometer, calculateGaussianBeam, calculateOpticalCoherence, calculateSinglePhotonInterference, calculatePhotonStatistics } from "./optics.js";
 import { TRANSLATIONS, translate } from "./i18n.js";
 
 const state = {
@@ -94,6 +94,22 @@ const gaussianControls = {
   distanceValue: element("gauss-distance-value"),
   m2: element("gauss-m2"),
   m2Value: element("gauss-m2-value")
+};
+
+const quantumControls = {
+  bandwidth: element("coh-bandwidth"),
+  bandwidthValue: element("coh-bandwidth-value"),
+  opd: element("coh-opd"),
+  opdValue: element("coh-opd-value"),
+  balance: element("coh-balance"),
+  balanceValue: element("coh-balance-value"),
+  photonPhase: element("photon-phase"),
+  photonPhaseValue: element("photon-phase-value"),
+  distinguishability: element("photon-distinguishability"),
+  distinguishabilityValue: element("photon-distinguishability-value"),
+  photonState: element("photon-state"),
+  photonMean: element("photon-mean"),
+  photonMeanValue: element("photon-mean-value")
 };
 
 function currentText(key) {
@@ -224,6 +240,38 @@ function drawLine(canvas, xValues, yValues, options = {}) {
   ctx.fillStyle = themeColor("--muted");
   ctx.font = "12px system-ui, sans-serif";
   ctx.fillText(options.yLabel ?? currentText("axisIntensity"), 8, 11);
+}
+
+function drawBars(canvas, values, options = {}) {
+  const { context: ctx, width, height } = canvasContext(canvas);
+  const left = 54; const right = 14; const top = 14; const bottom = 38;
+  const plotWidth = width - left - right; const plotHeight = height - top - bottom;
+  const maximum = options.yMax ?? Math.max(...values) * 1.08;
+  ctx.clearRect(0, 0, width, height);
+  ctx.fillStyle = themeColor("--panel"); ctx.fillRect(0, 0, width, height);
+  ctx.strokeStyle = themeColor("--grid"); ctx.lineWidth = 1;
+  ctx.font = "11px system-ui, sans-serif"; ctx.fillStyle = themeColor("--muted");
+  for (let tick = 0; tick <= 4; tick += 1) {
+    const y = top + plotHeight * tick / 4;
+    ctx.beginPath(); ctx.moveTo(left, y); ctx.lineTo(width - right, y); ctx.stroke();
+    ctx.fillText((maximum * (1 - tick / 4)).toFixed(2), 7, y + 3);
+  }
+  const step = plotWidth / values.length; const barWidth = Math.max(1, step * 0.78);
+  const gradient = ctx.createLinearGradient(0, top, 0, top + plotHeight);
+  gradient.addColorStop(0, themeColor("--accent")); gradient.addColorStop(1, themeColor("--blue"));
+  ctx.fillStyle = gradient;
+  for (let index = 0; index < values.length; index += 1) {
+    const barHeight = Math.max(0, values[index] / maximum * plotHeight);
+    ctx.fillRect(left + index * step + (step - barWidth) / 2, top + plotHeight - barHeight, barWidth, barHeight);
+  }
+  ctx.fillStyle = themeColor("--muted"); ctx.font = "11px system-ui, sans-serif";
+  const labelStep = Math.max(1, Math.ceil(values.length / 8));
+  for (let index = 0; index < values.length; index += labelStep) {
+    ctx.fillText(String(index), left + index * step - 3, height - 19);
+  }
+  ctx.textAlign = "center"; ctx.font = "13px system-ui, sans-serif";
+  ctx.fillText(options.xLabel ?? "n", left + plotWidth / 2, height - 2); ctx.textAlign = "start";
+  ctx.fillText(options.yLabel ?? "P(n)", 7, 11);
 }
 
 function screenColor(value) {
@@ -631,6 +679,89 @@ function drawGaussianBeam() {
   });
 }
 
+function drawQuantumCoherence() {
+  const bandwidth = Number(quantumControls.bandwidth.value);
+  const opd = Number(quantumControls.opd.value);
+  const balance = Number(quantumControls.balance.value);
+  const result = calculateOpticalCoherence({
+    wavelengthNm: state.wavelengthNm,
+    bandwidthNm: bandwidth,
+    opticalPathDifferenceUm: opd,
+    armIntensityRatio: balance
+  });
+  quantumControls.bandwidthValue.textContent = `${bandwidth.toFixed(1)} nm`;
+  quantumControls.opdValue.textContent = `${opd.toFixed(1)} µm`;
+  quantumControls.balanceValue.textContent = balance.toFixed(2);
+  element("coh-length-value").textContent = `${result.coherenceLengthUm.toFixed(2)} µm`;
+  element("coh-degree-value").textContent = result.coherenceMagnitude.toFixed(3);
+  element("coh-visibility-value").textContent = `${(result.visibility * 100).toFixed(1)}%`;
+
+  const envelopeX = new Float64Array(401);
+  const envelopeY = new Float64Array(401);
+  for (let index = 0; index < envelopeX.length; index += 1) {
+    const path = -4 * result.coherenceLengthUm + 8 * result.coherenceLengthUm * index / (envelopeX.length - 1);
+    envelopeX[index] = path;
+    envelopeY[index] = Math.exp(-((path / result.coherenceLengthUm) ** 2));
+  }
+  drawLine(element("coherence-envelope-canvas"), envelopeX, envelopeY, {
+    xMin: envelopeX[0], xMax: envelopeX.at(-1), yMin: 0, yMax: 1,
+    xLabel: currentText("coherencePathAxis"), yLabel: "|g¹|", xDecimals: 1
+  });
+  const phaseX = new Float64Array(361);
+  const fringeY = new Float64Array(361);
+  for (let index = 0; index < phaseX.length; index += 1) {
+    const phaseDeg = index;
+    phaseX[index] = phaseDeg;
+    fringeY[index] = 1 + result.visibility * Math.cos(phaseDeg * Math.PI / 180);
+  }
+  drawLine(element("coherence-fringes-canvas"), phaseX, fringeY, {
+    xMin: 0, xMax: 360, yMin: 0, yMax: 2,
+    xLabel: currentText("phaseAxis"), yLabel: "I/⟨I⟩", xDecimals: 0
+  });
+}
+
+function drawSinglePhoton() {
+  const phaseDeg = Number(quantumControls.photonPhase.value);
+  const distinguishability = Number(quantumControls.distinguishability.value);
+  const result = calculateSinglePhotonInterference({ phaseDeg, distinguishability });
+  quantumControls.photonPhaseValue.textContent = `${phaseDeg}°`;
+  quantumControls.distinguishabilityValue.textContent = distinguishability.toFixed(2);
+  element("photon-visibility-value").textContent = result.visibility.toFixed(3);
+  element("photon-detector-zero-value").textContent = `${(result.detector0Probability * 100).toFixed(1)}%`;
+  element("photon-detector-one-value").textContent = `${(result.detector1Probability * 100).toFixed(1)}%`;
+  element("complementarity-value").textContent = `D² + V² = ${result.complementaritySum.toFixed(3)}`;
+  const phaseX = new Float64Array(361);
+  const probability = new Float64Array(361);
+  for (let index = 0; index < phaseX.length; index += 1) {
+    phaseX[index] = index;
+    probability[index] = calculateSinglePhotonInterference({ phaseDeg: index, distinguishability }).detector0Probability;
+  }
+  drawLine(element("single-photon-canvas"), phaseX, probability, {
+    xMin: 0, xMax: 360, yMin: 0, yMax: 1,
+    xLabel: currentText("phaseAxis"), yLabel: "P(D₀)", xDecimals: 0
+  });
+}
+
+function drawPhotonStatistics() {
+  const model = quantumControls.photonState.value;
+  const mean = Number(quantumControls.photonMean.value);
+  const result = calculatePhotonStatistics({ model, meanPhotons: mean, maxPhotons: 80 });
+  quantumControls.photonMeanValue.textContent = String(mean);
+  element("photon-variance-value").textContent = result.variance.toFixed(2);
+  element("photon-fano-value").textContent = result.fanoFactor.toFixed(2);
+  element("photon-g2-value").textContent = result.g2Zero.toFixed(3);
+  drawBars(element("photon-statistics-canvas"), result.probabilities, {
+    yMax: Math.max(...result.probabilities) * 1.1,
+    xLabel: currentText("photonNumberAxis"), yLabel: currentText("probabilityAxis")
+  });
+}
+
+function drawQuantumOptics() {
+  drawQuantumCoherence();
+  drawSinglePhoton();
+  drawPhotonStatistics();
+}
+
 function drawAdvancedOptics() {
   drawDigitalHolography();
   drawSpectrometer();
@@ -709,6 +840,7 @@ function setLesson(name) {
   controls.mode.value = state.mode;
   drawAll();
   drawAdvancedOptics();
+  drawQuantumOptics();
   document.getElementById("top").scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
@@ -724,6 +856,7 @@ function reset() {
   drawRayleigh();
   drawInterferometry();
   drawAdvancedOptics();
+  drawQuantumOptics();
 }
 
 function setLanguage(language) {
@@ -734,6 +867,7 @@ function setLanguage(language) {
   drawRayleigh();
   drawInterferometry();
   drawAdvancedOptics();
+  drawQuantumOptics();
 }
 
 function setTheme(theme) {
@@ -745,12 +879,13 @@ function setTheme(theme) {
   drawRayleigh();
   drawInterferometry();
   drawAdvancedOptics();
+  drawQuantumOptics();
 }
 
 [controls.wavelength, controls.slitWidth, controls.slitPeriod, controls.slitCount, controls.distance, controls.mode]
   .forEach((control) => control.addEventListener("input", drawAll));
 controls.language.addEventListener("change", (event) => setLanguage(event.target.value));
-controls.wavelength.addEventListener("input", () => { drawRayleigh(); drawMichelson(); drawFabryPerot(); drawAdvancedOptics(); });
+controls.wavelength.addEventListener("input", () => { drawRayleigh(); drawMichelson(); drawFabryPerot(); drawAdvancedOptics(); drawQuantumOptics(); });
 [fourierControls.shape, fourierControls.filter, fourierControls.cutoff].forEach((control) => {
   control.addEventListener("input", drawFourier2D);
   control.addEventListener("change", drawFourier2D);
@@ -781,13 +916,19 @@ polarizationControls.waveplate.addEventListener("change", drawPolarization);
 [gaussianControls.waist, gaussianControls.distance, gaussianControls.m2].forEach((control) => {
   control.addEventListener("input", drawGaussianBeam);
 });
+
+[quantumControls.bandwidth, quantumControls.opd, quantumControls.balance].forEach((control) => control.addEventListener("input", drawQuantumCoherence));
+[quantumControls.photonPhase, quantumControls.distinguishability].forEach((control) => control.addEventListener("input", drawSinglePhoton));
+quantumControls.photonState.addEventListener("change", drawPhotonStatistics);
+quantumControls.photonMean.addEventListener("input", drawPhotonStatistics);
+
 document.querySelectorAll("[data-preset]").forEach((button) => {
   button.addEventListener("click", () => setPreset(button.dataset.preset));
 });
 document.querySelectorAll("[data-lesson]").forEach((button) => {
   button.addEventListener("click", () => setLesson(button.dataset.lesson));
 });
-window.addEventListener("resize", () => window.requestAnimationFrame(() => { drawAll(); drawFourier2D(); drawRayleigh(); drawInterferometry(); drawAdvancedOptics(); }));
+window.addEventListener("resize", () => window.requestAnimationFrame(() => { drawAll(); drawFourier2D(); drawRayleigh(); drawInterferometry(); drawAdvancedOptics(); drawQuantumOptics(); }));
 
 applyTranslations();
 drawAll();
@@ -795,3 +936,4 @@ drawFourier2D();
 drawRayleigh();
 drawInterferometry();
 drawAdvancedOptics();
+drawQuantumOptics();

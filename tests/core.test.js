@@ -5,7 +5,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-import { fft, fft2D, createSlitAperture, create2DAperture, fraunhoferIntensity, calculateTeachingMetrics, simulate, simulateFourier2D, besselJ1, airyIntensityNormalized, calculateRayleigh, calculateMichelson, simulateMichelsonProfile, calculateFabryPerot, simulateFabryPerotSpectrum, calculatePolarization, simulateDigitalHologram, calculateGratingSpectrometer, calculateGaussianBeam, DEFAULT_CONFIG } from "../assets/js/optics.js";
+import { fft, fft2D, createSlitAperture, create2DAperture, fraunhoferIntensity, calculateTeachingMetrics, simulate, simulateFourier2D, besselJ1, airyIntensityNormalized, calculateRayleigh, calculateMichelson, simulateMichelsonProfile, calculateFabryPerot, simulateFabryPerotSpectrum, calculatePolarization, simulateDigitalHologram, calculateGratingSpectrometer, calculateGaussianBeam, calculateOpticalCoherence, calculateSinglePhotonInterference, calculatePhotonStatistics, DEFAULT_CONFIG } from "../assets/js/optics.js";
 import { TRANSLATIONS, translate } from "../assets/js/i18n.js";
 
 const ROOT = new URL("../", import.meta.url);
@@ -341,7 +341,7 @@ test("readability pass increases compact labels and scientific plot text", async
 test("package metadata and Pages workflow use the zero-dependency deployment contract", async () => {
   const packageData = JSON.parse(await readFile(new URL("package.json", ROOT), "utf8"));
   assert.equal(packageData.license, "AGPL-3.0-or-later");
-  assert.equal(packageData.version, "0.5.0");
+  assert.equal(packageData.version, "0.6.0");
   assert.equal(packageData.author.email, "amurlaniakea@gmail.com");
   assert.equal(Object.hasOwn(packageData, "dependencies"), false);
   const workflow = await readFile(new URL(".github/workflows/pages.yml", ROOT), "utf8");
@@ -352,22 +352,22 @@ test("package metadata and Pages workflow use the zero-dependency deployment con
 
 test("README documents the three languages, license, author and Zenodo DOIs", async () => {
   const readme = await readFile(new URL("README.md", ROOT), "utf8");
-  for (const term of ["## Español", "## Français", "## English", "Pedro Sordo Martínez", "AGPL-3.0-or-later", "10.5281/zenodo.25799520", "10.5281/zenodo.25799519", "DOI de Zenodo", "DOI Zenodo", "Zenodo DOIs", "Holografía digital", "Holographie numérique", "Digital holography", "Spectroscopie", "Gaussian beams", "Michelson", "Fabry–Pérot", "Jones"]) {
+  for (const term of ["## Español", "## Français", "## English", "Pedro Sordo Martínez", "AGPL-3.0-or-later", "10.5281/zenodo.25799520", "10.5281/zenodo.25799519", "DOI de Zenodo", "DOI Zenodo", "Zenodo DOIs", "Holografía digital", "Holographie numérique", "Digital holography", "Spectroscopie", "Gaussian beams", "Michelson", "Fabry–Pérot", "Jones", "Single-photon interference", "Photon statistics", "Cohérence optique", "Estadística de fotones"]) {
     assert.ok(readme.includes(term), `README is missing: ${term}`);
   }
   assert.doesNotMatch(readme, /Software DOI:\*\* not assigned|Aucun dépôt Zenodo ni DOI logiciel n’est déclaré|No Zenodo integration or software DOI is configured/i);
 });
 
 
-test("v0.5.0 citation metadata and scientific references cover the advanced modules", async () => {
+test("v0.6.0 citation metadata and scientific references cover the advanced modules", async () => {
   const citation = await readFile(new URL("CITATION.cff", ROOT), "utf8");
   const references = await readFile(new URL("docs/scientific-references.md", ROOT), "utf8");
-  assert.match(citation, /version: "0\.5\.0"/);
-  assert.match(citation, /doi: "10\.5281\/zenodo\.25799520"/);
-  assert.doesNotMatch(citation, /25799519/, "CITATION.cff must identify the exact v0.5.0 DOI, not the concept DOI");
+  assert.match(citation, /version: "0\.6\.0"/);
+  assert.doesNotMatch(citation, /doi:/, "The v0.6.0 version DOI is added only after Zenodo archives the release");
+  assert.doesNotMatch(citation, /25799519|25799520/, "CITATION.cff must not carry a DOI for a different version");
   assert.doesNotMatch(references, /[\u0000-\u0008\u000B\u000C\u000E-\u001F]/, "Scientific-reference equations must not contain invisible control characters");
   const referenceNumbers = [...references.matchAll(/^(\d+)\./gm)].map((match) => Number(match[1]));
-  assert.deepEqual(referenceNumbers, Array.from({ length: 23 }, (_, index) => index + 1), "Scientific references must be numbered consecutively");
+  assert.deepEqual(referenceNumbers, Array.from({ length: 29 }, (_, index) => index + 1), "Scientific references must be numbered consecutively");
   for (const required of ["10.1088/0143-0807/27/6/001", "10.1088/0143-0807/27/5/010", "10.1119/1.18572", "10.1002/9783527699230.ch6", "10.1088/0957-0233/13/9/201", "10.1016/S0143-8166(01)00087-2", "10.3390/app122111042", "10.1364/AO.5.001550", "Michelson", "Fabry–Pérot", "Jones retarders", "digital holography", "Gaussian-beam propagation"]) {
     assert.ok(references.includes(required), `Scientific references are missing ${required}`);
   }
@@ -490,15 +490,15 @@ test("Zenodo badges and citation guidance distinguish the version DOI from the c
   const readme = await readFile(new URL("README.md", ROOT), "utf8");
   const citation = await readFile(new URL("CITATION.cff", ROOT), "utf8");
   const packageData = JSON.parse(await readFile(new URL("package.json", ROOT), "utf8"));
-  assert.match(readme, /Version DOI v0\.5\.0/);
+  assert.match(readme, /Previous archived version DOI v0\.5\.0/);
   assert.match(readme, /Concept DOI — all versions/);
   assert.match(readme, /https:\/\/zenodo\.org\/badge\/DOI\/10\.5281\/zenodo\.25799520\.svg/);
   assert.match(readme, /https:\/\/zenodo\.org\/badge\/DOI\/10\.5281\/zenodo\.25799519\.svg/);
   assert.match(readme, /represents all versions and always resolves to the latest one/);
   assert.match(readme, /représente toutes les versions et renvoie toujours à la plus récente/);
   assert.match(readme, /representa todas las versiones y resuelve siempre a la última/);
-  assert.match(citation, /doi: "10\.5281\/zenodo\.25799520"/);
-  assert.equal(packageData.version, "0.5.0", "A DOI metadata patch must not create a new software version");
+  assert.doesNotMatch(citation, /doi:/, "The next Zenodo DOI is not available until v0.6.0 is archived");
+  assert.equal(packageData.version, "0.6.0", "Package metadata must describe the pending v0.6.0 release");
 });
 
 test("README uses GitHub-compatible math blocks and explains the formula rendering convention in three languages", async () => {
@@ -514,4 +514,98 @@ test("README uses GitHub-compatible math blocks and explains the formula renderi
   for (const required of ["## Español", "## Français", "## English", "MathJax", "hologramme", "Gaussian beams", "\\Delta\\lambda", "M^2", "por continuidad como 1", "par continuité", "by continuity as 1"]) {
     assert.ok(readme.includes(required), `README is missing ${required}`);
   }
+});
+
+
+test("Gaussian-spectrum coherence is unity on axis and decreases with optical path difference", () => {
+  const onAxis = calculateOpticalCoherence({ wavelengthNm: 532, bandwidthNm: 5, opticalPathDifferenceUm: 0, armIntensityRatio: 1 });
+  assert.equal(onAxis.coherenceMagnitude, 1);
+  assert.equal(onAxis.visibility, 1);
+  const atOneE = calculateOpticalCoherence({ wavelengthNm: 532, bandwidthNm: 5, opticalPathDifferenceUm: onAxis.coherenceLengthUm, armIntensityRatio: 1 });
+  assert.ok(Math.abs(atOneE.coherenceMagnitude - Math.exp(-1)) < 1e-12);
+  assert.ok(atOneE.coherenceLengthUm > 0);
+  assert.ok(atOneE.coherenceLengthUm < onAxis.coherenceLengthUm * 1.001);
+  const broad = calculateOpticalCoherence({ wavelengthNm: 532, bandwidthNm: 10, opticalPathDifferenceUm: 0, armIntensityRatio: 1 });
+  assert.ok(broad.coherenceLengthUm < onAxis.coherenceLengthUm);
+});
+
+test("coherence visibility includes arm-intensity imbalance and validates parameters", () => {
+  const balanced = calculateOpticalCoherence({ opticalPathDifferenceUm: 0, armIntensityRatio: 1 });
+  const imbalanced = calculateOpticalCoherence({ opticalPathDifferenceUm: 0, armIntensityRatio: 0.25 });
+  assert.equal(balanced.visibility, 1);
+  assert.ok(Math.abs(imbalanced.visibility - 0.8) < 1e-12);
+  assert.throws(() => calculateOpticalCoherence({ bandwidthNm: 0 }), /narrow-band/i);
+  assert.throws(() => calculateOpticalCoherence({ armIntensityRatio: 0 }), /positive/i);
+});
+
+test("single-photon Mach-Zehnder obeys ideal complementarity and detector normalization", () => {
+  const noMarker = calculateSinglePhotonInterference({ phaseDeg: 0, distinguishability: 0 });
+  assert.equal(noMarker.visibility, 1);
+  assert.equal(noMarker.detector0Probability, 1);
+  assert.equal(noMarker.detector1Probability, 0);
+  const marked = calculateSinglePhotonInterference({ phaseDeg: 90, distinguishability: 1 });
+  assert.equal(marked.visibility, 0);
+  assert.equal(marked.detector0Probability, 0.5);
+  assert.ok(Math.abs(marked.detector0Probability + marked.detector1Probability - 1) < 1e-15);
+  assert.ok(Math.abs(marked.complementaritySum - 1) < 1e-15);
+  assert.throws(() => calculateSinglePhotonInterference({ distinguishability: 1.1 }), /between zero and one/i);
+});
+
+test("coherent, single-mode thermal and Fock photon statistics have expected moments", () => {
+  const coherent = calculatePhotonStatistics({ model: "coherent", meanPhotons: 4, maxPhotons: 128 });
+  const thermal = calculatePhotonStatistics({ model: "thermal", meanPhotons: 4, maxPhotons: 128 });
+  const fock = calculatePhotonStatistics({ model: "fock", meanPhotons: 4, maxPhotons: 128 });
+  assert.ok(Math.abs(coherent.probabilityMass - 1) < 1e-10);
+  assert.ok(Math.abs(thermal.probabilityMass - 1) < 1e-10);
+  const thermalAtMaximumMean = calculatePhotonStatistics({ model: "thermal", meanPhotons: 10, maxPhotons: 80 });
+  assert.ok(thermalAtMaximumMean.probabilityMass > 0.9995, "The displayed histogram must retain more than 99.95% of the thermal probability mass at the maximum mean.");
+  assert.equal(coherent.variance, 4);
+  assert.equal(coherent.fanoFactor, 1);
+  assert.equal(coherent.g2Zero, 1);
+  assert.equal(thermal.variance, 20);
+  assert.equal(thermal.fanoFactor, 5);
+  assert.equal(thermal.g2Zero, 2);
+  assert.equal(fock.variance, 0);
+  assert.equal(fock.fanoFactor, 0);
+  assert.equal(fock.g2Zero, 0.75);
+  assert.equal(fock.probabilities[4], 1);
+});
+
+test("quantum-optics controls and all new labels exist in ES, FR and EN", async () => {
+  const html = await readFile(new URL("../index.html", import.meta.url), "utf8");
+  const app = await readFile(new URL("../assets/js/app.js", import.meta.url), "utf8");
+  for (const id of ["quantum-optics", "coh-bandwidth", "coh-opd", "coh-balance", "photon-phase", "photon-distinguishability", "photon-state", "photon-mean", "coherence-envelope-canvas", "single-photon-canvas", "photon-statistics-canvas"]) {
+    assert.ok(html.includes(`id="${id}"`), `Missing quantum optics element ${id}`);
+  }
+  assert.ok(app.includes("drawQuantumOptics()"));
+  assert.ok(html.indexOf("<main id=\"top\">") < html.indexOf("id=\"quantum-optics\"") && html.indexOf("id=\"quantum-optics\"") < html.lastIndexOf("</main>"), "Quantum-optics section must remain inside the page main container.");
+  assert.ok(app.includes("maxPhotons: 80"), "Photon histogram should capture at least 99.95% of the maximum-mean thermal distribution.");
+  for (const language of ["es", "fr", "en"]) {
+    for (const key of ["navQuantum", "coherenceTitle", "singlePhotonTitle", "photonStatisticsTitle", "canvasPhotonStatistics"]) {
+      assert.ok(TRANSLATIONS[language][key], `Missing ${key} in ${language}`);
+    }
+  }
+});
+
+test("v0.6.0 package, citation and scientific references cover the quantum-optics modules", async () => {
+  const packageJson = JSON.parse(await readFile(new URL("../package.json", import.meta.url), "utf8"));
+  const citation = await readFile(new URL("../CITATION.cff", import.meta.url), "utf8");
+  const refs = await readFile(new URL("../docs/scientific-references.md", import.meta.url), "utf8");
+  assert.equal(packageJson.version, "0.6.0");
+  assert.match(citation, /version: "0\.6\.0"/);
+  assert.doesNotMatch(citation, /10\.5281\/zenodo\.25799520/);
+  for (const doi of ["10.1103/PhysRev.130.2529", "10.1103/PhysRev.131.2766", "10.1103/PhysRevLett.77.2154", "10.1038/177027a0", "10.1017/CBO9781139644105"]) assert.ok(refs.includes(doi), `Missing reference DOI ${doi}`);
+});
+
+
+test("v0.6.0 README documents photon-statistics moments and quantum reference scope", async () => {
+  const readme = await readFile(new URL("../README.md", import.meta.url), "utf8");
+  const references = await readFile(new URL("../docs/scientific-references.md", import.meta.url), "utf8");
+  for (const term of ["$F=\\mathrm{Var}(n)/\\mu$", "$g^{(2)}(0)=\\langle n(n-1)\\rangle/\\mu^2$", "single-mode thermal", "coherencia óptica", "Cohérence optique"]) {
+    assert.ok(readme.includes(term), `README is missing ${term}`);
+  }
+  for (const term of ["## Quantum optics and coherence references", "10.1103/PhysRev.130.2529", "10.1103/PhysRevLett.77.2154", "10.1038/177027a0", "10.5281/zenodo.25799519", "Fano factor", "single-mode photon statistics"]) {
+    assert.ok(references.includes(term), `Scientific references are missing ${term}`);
+  }
+  assert.doesNotMatch(references, /\\operatorname\b/, "Avoid unsupported operatorname macros in GitHub-rendered documentation");
 });

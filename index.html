@@ -6,11 +6,11 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Laboratorio óptico virtual para explorar difracción, interferometría, transformadas de Fourier y polarización.">
+  <meta name="description" content="Laboratorio virtual de óptica física: difracción, interferometría, transformadas de Fourier, holografía, coherencia óptica y óptica cuántica introductoria.">
   <meta name="author" content="Pedro Sordo Martínez">
   <meta name="license" content="AGPL-3.0-or-later">
   <meta name="theme-color" content="#07111e">
-  <title>Fourier Optics Bench — Laboratorio virtual de difracción</title>
+  <title>Fourier Optics Bench — Laboratorio virtual de óptica física</title>
   <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg">
   <link rel="icon" type="image/x-icon" href="./favicon.ico">
   <link rel="stylesheet" href="./assets/css/styles.css">
@@ -28,6 +28,7 @@
       <a href="#fourier-2d" data-i18n="navFourier2D">Óptica 2D</a>
       <a href="#interferometry" data-i18n="navInterferometry">Interferometría y polarización</a>
       <a href="#advanced-optics" data-i18n="navAdvanced">Holografía y espectroscopia</a>
+      <a href="#quantum-optics" data-i18n="navQuantum">Coherencia y óptica cuántica</a>
       <a href="https://github.com/amurlaniakea/Fourier-Optics-Bench" target="_blank" rel="noopener noreferrer" data-i18n="navRepository">Código fuente</a>
     </nav>
     <div class="top-actions">
@@ -334,6 +335,51 @@
     <section class="theory-grid">
       <article class="panel theory-panel"><p class="panel-index" data-i18n="panelEquations">06 — EQUATIONS</p><h2 data-i18n="formulaTitle">Modelo físico</h2><p data-i18n="formulaText">Para N rendijas idénticas de anchura a y periodo d, la intensidad relativa de Fraunhofer es:</p><div class="equation-block"><p>I(θ) = sinc²(α) · [sin(Nβ) / (N sin β)]²</p><p>α = π a sin(θ) / λ &nbsp; · &nbsp; β = π d sin(θ) / λ</p></div><p class="formula-footnote">sinc(α) = sin(α) / α &nbsp; · &nbsp; I(0) = 1</p></article>
       <article class="panel theory-panel limitations-panel"><p class="panel-index" data-i18n="panelScope">07 — SCIENTIFIC SCOPE</p><h2 data-i18n="limitationsTitle">Alcance y límites del modelo</h2><p data-i18n="limitationsText">Óptica escalar, iluminación monocromática y coherente, rendijas ideales y aproximación paraxial en Fresnel. No se modelan polarización, aberraciones, reflectividad, ancho espectral ni acoplamiento vectorial. La resolución está limitada por el muestreo numérico.</p><div class="reference-callout"><span class="reference-mark">DOI</span><p><strong data-i18n="referencesTitle">Bibliografía científica</strong><br><span data-i18n="referencesText">Las ecuaciones y aproximaciones se documentan con bibliografía de óptica física y Fourier óptica; las referencias con DOI se enlazan en la documentación.</span></p><a href="./docs/scientific-references.md">↗</a></div></article>
+    </section>
+
+    <section id="quantum-optics" class="learning-section advanced-optics-section quantum-section">
+      <div class="section-heading"><div><p class="section-kicker" data-i18n="sectionQuantum">12 / COHERENCIA · ÓPTICA CUÁNTICA</p><h2 data-i18n="quantumTitle">Coherencia y óptica cuántica</h2><p class="section-intro" data-i18n="quantumIntro">Relaciona el ancho espectral con la coherencia, explora interferencia de fotón único y compara estadísticas ideales de número de fotones.</p></div><span class="section-number">G¹ · MZI · g²(0)</span></div>
+      <div class="physics-module-grid quantum-grid">
+        <article class="panel physics-module quantum-coherence">
+          <div class="panel-heading"><div><p class="panel-index">20 — COHERENCIA DE PRIMER ORDEN</p><h3 data-i18n="coherenceTitle">Coherencia óptica y visibilidad</h3></div><span class="mini-number">V = B |g¹(τ)|</span></div>
+          <p class="module-description" data-i18n="coherenceIntro">Una fuente con ancho espectral finito pierde correlación de fase al aumentar la diferencia de camino. La envolvente gaussiana conecta ancho de banda, longitud de coherencia y contraste de franjas.</p>
+          <div class="module-controls">
+            <div class="control-group"><div class="control-label"><label for="coh-bandwidth" data-i18n="coherenceBandwidth">Ancho espectral FWHM</label><output id="coh-bandwidth-value" for="coh-bandwidth">5.0 nm</output></div><input id="coh-bandwidth" type="range" min="0.1" max="20" step="0.1" value="5"><div class="range-hints"><span>0.1 nm</span><span>20 nm</span></div></div>
+            <div class="control-group"><div class="control-label"><label for="coh-opd" data-i18n="coherenceOPD">Diferencia de camino óptico</label><output id="coh-opd-value" for="coh-opd">0 µm</output></div><input id="coh-opd" type="range" min="-200" max="200" step="0.5" value="0"><div class="range-hints"><span>−200 µm</span><span>+200 µm</span></div></div>
+            <div class="control-group"><div class="control-label"><label for="coh-balance" data-i18n="coherenceBalance">Relación de intensidades I₂/I₁</label><output id="coh-balance-value" for="coh-balance">1.00</output></div><input id="coh-balance" type="range" min="0.1" max="1" step="0.01" value="1"><div class="range-hints"><span>0.10</span><span>1.00</span></div></div>
+          </div>
+          <div class="physics-metrics three-metrics"><div class="physics-metric"><span data-i18n="coherenceLength">Longitud de coherencia (1/e)</span><strong id="coh-length-value">—</strong></div><div class="physics-metric"><span data-i18n="coherenceDegree">Módulo de g¹</span><strong id="coh-degree-value">—</strong></div><div class="physics-metric"><span data-i18n="coherenceVisibility">Visibilidad actual</span><strong id="coh-visibility-value">—</strong></div></div>
+          <div class="module-visual"><div class="screen-label"><span data-i18n="coherenceEnvelopeTitle">ENVOLVENTE DE COHERENCIA</span><span>|g¹(τ)|</span></div><canvas id="coherence-envelope-canvas" class="physics-chart" role="img" aria-label="Gaussian first-order coherence envelope" data-i18n-aria="canvasCoherenceEnvelope"></canvas></div>
+          <div class="module-visual"><div class="screen-label"><span data-i18n="coherenceFringesTitle">INTERFEROGRAMA NORMALIZADO</span><span>I/⟨I⟩</span></div><canvas id="coherence-fringes-canvas" class="physics-chart compact-chart" role="img" aria-label="Interference fringes at current coherence" data-i18n-aria="canvasCoherenceFringes"></canvas></div>
+          <p class="model-note" data-i18n="coherenceModelNote">Espectro de intensidad gaussiano estrecho con FWHM Δλ; se usa Δν ≈ c Δλ/λ₀² y |g¹| = exp[−(OPD/Lc)²]. Lc es la diferencia de camino a 1/e de amplitud, no una definición universal de longitud de coherencia.</p>
+        </article>
+
+        <article class="panel physics-module quantum-single-photon">
+          <div class="panel-heading"><div><p class="panel-index">21 — INTERFERENCIA DE FOTÓN ÚNICO</p><h3 data-i18n="singlePhotonTitle">Mach–Zehnder y complementariedad</h3></div><span class="mini-number">D² + V² ≤ 1</span></div>
+          <p class="module-description" data-i18n="singlePhotonIntro">Un marcador de camino almacena información sobre por dónde pasó el fotón. Cuanto más distinguibles son los estados del marcador, menor es la visibilidad de la interferencia.</p>
+          <div class="module-controls">
+            <div class="control-group"><div class="control-label"><label for="photon-phase" data-i18n="singlePhotonPhase">Fase relativa</label><output id="photon-phase-value" for="photon-phase">0°</output></div><input id="photon-phase" type="range" min="0" max="360" step="1" value="0"><div class="range-hints"><span>0°</span><span>360°</span></div></div>
+            <div class="control-group"><div class="control-label"><label for="photon-distinguishability" data-i18n="pathDistinguishability">Distinguibilidad de camino D</label><output id="photon-distinguishability-value" for="photon-distinguishability">0.35</output></div><input id="photon-distinguishability" type="range" min="0" max="1" step="0.01" value="0.35"><div class="range-hints"><span>0 · sin información</span><span>1 · camino marcado</span></div></div>
+          </div>
+          <div class="physics-metrics three-metrics"><div class="physics-metric"><span data-i18n="photonVisibility">Visibilidad V</span><strong id="photon-visibility-value">—</strong></div><div class="physics-metric"><span data-i18n="detectorZero">Probabilidad detector D₀</span><strong id="photon-detector-zero-value">—</strong></div><div class="physics-metric"><span data-i18n="detectorOne">Probabilidad detector D₁</span><strong id="photon-detector-one-value">—</strong></div></div>
+          <div class="complementarity-readout"><span data-i18n="complementarityCheck">Comprobación de complementariedad</span><strong id="complementarity-value">D² + V² = 1.000</strong></div>
+          <div class="module-visual"><div class="screen-label"><span data-i18n="singlePhotonCurveTitle">PROBABILIDAD DE DETECCIÓN</span><span>P(D₀)</span></div><canvas id="single-photon-canvas" class="physics-chart" role="img" aria-label="Single photon interferometer detector probability versus phase" data-i18n-aria="canvasSinglePhoton"></canvas></div>
+          <p class="model-note" data-i18n="singlePhotonModelNote">Modelo ideal balanceado con marcador puro de dos caminos: V = √(1 − D²). La igualdad satura el límite de Englert; detectores, pérdidas y decoherencia adicionales no están incluidos.</p>
+        </article>
+
+        <article class="panel physics-module quantum-statistics">
+          <div class="panel-heading"><div><p class="panel-index">22 — ESTADÍSTICA DE FOTONES</p><h3 data-i18n="photonStatisticsTitle">Distribuciones de número de fotones</h3></div><span class="mini-number">P(n) · F · g²(0)</span></div>
+          <p class="module-description" data-i18n="photonStatisticsIntro">Compara la distribución ideal de un modo coherente, térmico o de número definido. La media se mantiene fija para distinguir las fluctuaciones de cada estado.</p>
+          <div class="module-controls">
+            <div class="control-group"><div class="control-label"><label for="photon-state" data-i18n="photonState">Estado de luz</label></div><select id="photon-state" class="mode-select"><option value="coherent" data-i18n="stateCoherent">Coherente · Poisson</option><option value="thermal" data-i18n="stateThermal">Térmico · Bose–Einstein</option><option value="fock" data-i18n="stateFock">Número · Fock</option></select></div>
+            <div class="control-group"><div class="control-label"><label for="photon-mean" data-i18n="meanPhotonNumber">Número medio de fotones</label><output id="photon-mean-value" for="photon-mean">4</output></div><input id="photon-mean" type="range" min="1" max="10" step="1" value="4"><div class="range-hints"><span>1</span><span>10</span></div></div>
+          </div>
+          <div class="physics-metrics three-metrics"><div class="physics-metric"><span data-i18n="photonVariance">Varianza (Δn)²</span><strong id="photon-variance-value">—</strong></div><div class="physics-metric"><span data-i18n="fanoFactor">Factor de Fano F</span><strong id="photon-fano-value">—</strong></div><div class="physics-metric"><span data-i18n="secondOrder">Correlación g²(0)</span><strong id="photon-g2-value">—</strong></div></div>
+          <div class="module-visual"><div class="screen-label"><span data-i18n="photonDistributionTitle">DISTRIBUCIÓN DE PROBABILIDAD</span><span>P(n)</span></div><canvas id="photon-statistics-canvas" class="physics-chart photon-bars" role="img" aria-label="Photon number probability distribution" data-i18n-aria="canvasPhotonStatistics"></canvas></div>
+          <p class="model-note" data-i18n="photonStatisticsModelNote">Modelo de un solo modo: coherente Poissoniano, térmico geométrico y estado de Fock con número fijo. La estadística térmica multimodo es diferente; no se simulan detectores ni pérdidas.</p>
+        </article>
+      </div>
+      <p class="reference-footnote" data-i18n="quantumScopeNote">Estos módulos ilustran modelos de estado y correlaciones de luz; no son un simulador cuántico general ni un modelo de un experimento de detección real.</p>
     </section>
   </main>
 

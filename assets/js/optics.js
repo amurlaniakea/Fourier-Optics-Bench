@@ -858,3 +858,116 @@ export function calculateGaussianBeam(config = {}) {
     propagationRadiusUm
   };
 }
+
+
+const SPEED_OF_LIGHT = 299792458;
+
+/**
+ * Gaussian-spectrum first-order temporal coherence. bandwidthNm is the
+ * spectral-intensity FWHM; the narrow-band approximation converts it to Δν.
+ * coherenceLengthUm is defined at |g¹| = exp(-1), not as a universal FWHM.
+ */
+export function calculateOpticalCoherence(config = {}) {
+  const wavelengthNm = config.wavelengthNm ?? 532;
+  const bandwidthNm = config.bandwidthNm ?? 5;
+  const opticalPathDifferenceUm = config.opticalPathDifferenceUm ?? 0;
+  const armIntensityRatio = config.armIntensityRatio ?? 1;
+  if (![wavelengthNm, bandwidthNm, opticalPathDifferenceUm, armIntensityRatio].every(Number.isFinite)
+      || !(wavelengthNm > 0) || !(bandwidthNm > 0 && bandwidthNm < wavelengthNm * 0.25)
+      || !(armIntensityRatio > 0 && armIntensityRatio <= 1)) {
+    throw new RangeError("Coherence parameters must be finite and physically positive; bandwidth must be narrow-band.");
+  }
+  const wavelengthM = wavelengthNm * 1e-9;
+  const bandwidthM = bandwidthNm * 1e-9;
+  const frequencyBandwidthHz = SPEED_OF_LIGHT * bandwidthM / (wavelengthM ** 2);
+  const coherenceTimeS = 2 * Math.sqrt(Math.LN2) / (Math.PI * frequencyBandwidthHz);
+  const coherenceLengthM = SPEED_OF_LIGHT * coherenceTimeS;
+  const opticalPathDifferenceM = opticalPathDifferenceUm * 1e-6;
+  const coherenceMagnitude = Math.exp(-((opticalPathDifferenceM / coherenceLengthM) ** 2));
+  const balanceFactor = 2 * Math.sqrt(armIntensityRatio) / (1 + armIntensityRatio);
+  const visibility = balanceFactor * coherenceMagnitude;
+  const phaseRad = 2 * Math.PI * opticalPathDifferenceM / wavelengthM;
+  const normalizedIntensity = 1 + visibility * Math.cos(phaseRad);
+  return {
+    wavelengthNm,
+    bandwidthNm,
+    frequencyBandwidthHz,
+    coherenceTimeFs: coherenceTimeS * 1e15,
+    coherenceLengthUm: coherenceLengthM * 1e6,
+    opticalPathDifferenceUm,
+    coherenceMagnitude,
+    balanceFactor,
+    visibility,
+    phaseRad,
+    normalizedIntensity
+  };
+}
+
+/**
+ * Balanced single-photon Mach-Zehnder with a pure path-marker model.
+ * D is path distinguishability and V = sqrt(1-D²) is fringe visibility.
+ * The resulting equality is the ideal pure-marker limit of Englert's bound.
+ */
+export function calculateSinglePhotonInterference(config = {}) {
+  const phaseDeg = config.phaseDeg ?? 0;
+  const distinguishability = config.distinguishability ?? 0;
+  if (![phaseDeg, distinguishability].every(Number.isFinite)
+      || distinguishability < 0 || distinguishability > 1) {
+    throw new RangeError("Path distinguishability must be between zero and one and phase must be finite.");
+  }
+  const visibility = Math.sqrt(Math.max(0, 1 - distinguishability ** 2));
+  const phaseRad = phaseDeg * Math.PI / 180;
+  const detector0Probability = (1 + visibility * Math.cos(phaseRad)) / 2;
+  const detector1Probability = 1 - detector0Probability;
+  return {
+    phaseDeg,
+    phaseRad,
+    distinguishability,
+    visibility,
+    detector0Probability,
+    detector1Probability,
+    complementaritySum: distinguishability ** 2 + visibility ** 2
+  };
+}
+
+/**
+ * Ideal single-mode photon-number statistics. Thermal means a single thermal
+ * mode (geometric/Bose-Einstein distribution); multimode thermal light differs.
+ */
+export function calculatePhotonStatistics(config = {}) {
+  const model = config.model ?? "coherent";
+  const meanPhotons = config.meanPhotons ?? 4;
+  const maxPhotons = config.maxPhotons ?? 128;
+  if (!["coherent", "thermal", "fock"].includes(model)) {
+    throw new RangeError("Photon statistics model must be coherent, thermal, or fock.");
+  }
+  if (!Number.isInteger(meanPhotons) || meanPhotons < 1 || meanPhotons > 20) {
+    throw new RangeError("Mean photon number must be an integer from 1 to 20.");
+  }
+  if (!Number.isInteger(maxPhotons) || maxPhotons < meanPhotons || maxPhotons > 512) {
+    throw new RangeError("Photon histogram range must be an integer covering the mean and not exceed 512.");
+  }
+  const probabilities = new Float64Array(maxPhotons + 1);
+  if (model === "coherent") {
+    probabilities[0] = Math.exp(-meanPhotons);
+    for (let n = 1; n <= maxPhotons; n += 1) probabilities[n] = probabilities[n - 1] * meanPhotons / n;
+  } else if (model === "thermal") {
+    probabilities[0] = 1 / (1 + meanPhotons);
+    const ratio = meanPhotons / (1 + meanPhotons);
+    for (let n = 1; n <= maxPhotons; n += 1) probabilities[n] = probabilities[n - 1] * ratio;
+  } else {
+    probabilities[meanPhotons] = 1;
+  }
+  const variance = model === "thermal" ? meanPhotons * (meanPhotons + 1) : model === "coherent" ? meanPhotons : 0;
+  const fanoFactor = variance / meanPhotons;
+  const g2Zero = model === "thermal" ? 2 : model === "coherent" ? 1 : 1 - 1 / meanPhotons;
+  return {
+    model,
+    meanPhotons,
+    probabilities,
+    probabilityMass: probabilities.reduce((sum, value) => sum + value, 0),
+    variance,
+    fanoFactor,
+    g2Zero
+  };
+}
