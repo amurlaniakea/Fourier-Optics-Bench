@@ -3,7 +3,7 @@
 
 # Fourier-Optics-Bench
 
-[![Previous archived version DOI v0.5.0](https://zenodo.org/badge/DOI/10.5281/zenodo.25799520.svg)](https://doi.org/10.5281/zenodo.25799520)
+[![Version DOI v0.6.0](https://zenodo.org/badge/DOI/10.5281/zenodo.25800823.svg)](https://doi.org/10.5281/zenodo.25800823)
 [![Concept DOI — all versions](https://zenodo.org/badge/DOI/10.5281/zenodo.25799519.svg)](https://doi.org/10.5281/zenodo.25799519)
 
 **Interactive optics teaching laboratory** · Diffraction · Interference · Fourier optics · Interferometry · Polarization · Digital holography · Spectroscopy · Gaussian beams
@@ -130,7 +130,7 @@ GitHub representa las fórmulas Markdown mediante MathJax. Este README utiliza `
 
 ### Citar el software y DOI de Zenodo
 
-La versión **v0.5.0** es la última entrega archivada en Zenodo; la **v0.6.0** está preparada para su publicación. Para citar exactamente la versión 0.5.0 y reproducir sus resultados, utiliza su DOI histórico: [10.5281/zenodo.25799520](https://doi.org/10.5281/zenodo.25799520). Para citar el proyecto sin fijar una versión concreta, utiliza el DOI conceptual [10.5281/zenodo.25799519](https://doi.org/10.5281/zenodo.25799519), que representa todas las versiones y resuelve siempre a la última. El DOI específico de la versión 0.6.0 se incorporará a `CITATION.cff` mediante un parche posterior cuando Zenodo archive esa release.
+La versión **v0.6.0**, publicada el 30 de diciembre de 2026, está archivada en Zenodo. Para citar exactamente esta entrega y reproducir sus resultados, utiliza el DOI de versión: [10.5281/zenodo.25800823](https://doi.org/10.5281/zenodo.25800823). Para citar el proyecto sin fijar una versión concreta, utiliza el DOI conceptual [10.5281/zenodo.25799519](https://doi.org/10.5281/zenodo.25799519), que representa todas las versiones y resuelve siempre a la última. La versión anterior **v0.5.0** conserva su DOI histórico: [10.5281/zenodo.25799520](https://doi.org/10.5281/zenodo.25799520). El DOI de versión 0.6.0 también está registrado en `CITATION.cff`.
 
 ### Autoría y licencia
 
@@ -249,7 +249,7 @@ GitHub utilise MathJax dans Markdown. Ce README utilise `$...$` pour les express
 
 ### Citation du logiciel et DOI Zenodo
 
-La version **v0.5.0** est la dernière livraison archivée dans Zenodo ; la **v0.6.0** est prête pour sa publication. Pour citer précisément la version 0.5.0, utilisez son DOI historique : [10.5281/zenodo.25799520](https://doi.org/10.5281/zenodo.25799520). Pour citer le projet sans fixer une version particulière, utilisez le DOI conceptuel [10.5281/zenodo.25799519](https://doi.org/10.5281/zenodo.25799519), qui représente toutes les versions et renvoie toujours à la plus récente. Le DOI propre à la version 0.6.0 sera ajouté à `CITATION.cff` par un patch ultérieur lorsque Zenodo aura archivé cette release.
+La version **v0.6.0**, publiée le 30 décembre 2026, est archivée dans Zenodo. Pour citer précisément cette livraison et assurer la reproductibilité, utilisez le DOI de version : [10.5281/zenodo.25800823](https://doi.org/10.5281/zenodo.25800823). Pour citer le projet sans fixer une version particulière, utilisez le DOI conceptuel [10.5281/zenodo.25799519](https://doi.org/10.5281/zenodo.25799519), qui représente toutes les versions et renvoie toujours à la plus récente. La version précédente **v0.5.0** conserve son DOI historique : [10.5281/zenodo.25799520](https://doi.org/10.5281/zenodo.25799520). Le DOI de la version 0.6.0 est également enregistré dans `CITATION.cff`.
 
 ### Auteur et licence
 
@@ -369,7 +369,7 @@ GitHub renders Markdown mathematics with MathJax. This README uses `$...$` for i
 
 ### Cite the software and Zenodo DOIs
 
-Version **v0.5.0** is the latest release archived in Zenodo; **v0.6.0** is prepared for publication. To cite v0.5.0 exactly, use its historical version-specific DOI: [10.5281/zenodo.25799520](https://doi.org/10.5281/zenodo.25799520). To cite the project without selecting a particular release, use the concept DOI [10.5281/zenodo.25799519](https://doi.org/10.5281/zenodo.25799519), which represents all versions and always resolves to the latest one. The v0.6.0 version-specific DOI will be added to `CITATION.cff` in a follow-up patch after Zenodo archives that release.
+Version **v0.6.0**, released on 30 December 2026, is archived in Zenodo. To cite this exact release and support reproducibility, use its version-specific DOI: [10.5281/zenodo.25800823](https://doi.org/10.5281/zenodo.25800823). To cite the project without selecting a particular release, use the concept DOI [10.5281/zenodo.25799519](https://doi.org/10.5281/zenodo.25799519), which represents all versions and always resolves to the latest one. The previous **v0.5.0** release retains its historical DOI: [10.5281/zenodo.25799520](https://doi.org/10.5281/zenodo.25799520). The v0.6.0 version DOI is also recorded in `CITATION.cff`.
 
 ### Author and license
 
@@ -385,7 +385,8 @@ Copyright © 2026 Pedro Sordo Martínez. This project is distributed under the t
 - **GitHub Pages:** <https://amurlaniakea.github.io/Fourier-Optics-Bench/>
 - **Author:** Pedro Sordo Martínez · `amurlaniakea@gmail.com`
 - **License:** AGPL-3.0-or-later
-- **Current source version:** v0.6.0 (Zenodo archive pending)
-- **Latest archived release:** v0.5.0
+- **Current source version:** v0.6.0
+- **Latest archived release:** v0.6.0
+- **Version DOI (v0.6.0):** <https://doi.org/10.5281/zenodo.25800823>
 - **Previous version DOI (v0.5.0):** <https://doi.org/10.5281/zenodo.25799520>
 - **Concept DOI (all versions; resolves to latest):** <https://doi.org/10.5281/zenodo.25799519>

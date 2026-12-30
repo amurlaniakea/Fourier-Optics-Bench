@@ -352,7 +352,7 @@ test("package metadata and Pages workflow use the zero-dependency deployment con
 
 test("README documents the three languages, license, author and Zenodo DOIs", async () => {
   const readme = await readFile(new URL("README.md", ROOT), "utf8");
-  for (const term of ["## Español", "## Français", "## English", "Pedro Sordo Martínez", "AGPL-3.0-or-later", "10.5281/zenodo.25799520", "10.5281/zenodo.25799519", "DOI de Zenodo", "DOI Zenodo", "Zenodo DOIs", "Holografía digital", "Holographie numérique", "Digital holography", "Spectroscopie", "Gaussian beams", "Michelson", "Fabry–Pérot", "Jones", "Single-photon interference", "Photon statistics", "Cohérence optique", "Estadística de fotones"]) {
+  for (const term of ["## Español", "## Français", "## English", "Pedro Sordo Martínez", "AGPL-3.0-or-later", "10.5281/zenodo.25800823", "10.5281/zenodo.25799520", "10.5281/zenodo.25799519", "DOI de Zenodo", "DOI Zenodo", "Zenodo DOIs", "Holografía digital", "Holographie numérique", "Digital holography", "Spectroscopie", "Gaussian beams", "Michelson", "Fabry–Pérot", "Jones", "Single-photon interference", "Photon statistics", "Cohérence optique", "Estadística de fotones"]) {
     assert.ok(readme.includes(term), `README is missing: ${term}`);
   }
   assert.doesNotMatch(readme, /Software DOI:\*\* not assigned|Aucun dépôt Zenodo ni DOI logiciel n’est déclaré|No Zenodo integration or software DOI is configured/i);
@@ -363,8 +363,8 @@ test("v0.6.0 citation metadata and scientific references cover the advanced modu
   const citation = await readFile(new URL("CITATION.cff", ROOT), "utf8");
   const references = await readFile(new URL("docs/scientific-references.md", ROOT), "utf8");
   assert.match(citation, /version: "0\.6\.0"/);
-  assert.doesNotMatch(citation, /doi:/, "The v0.6.0 version DOI is added only after Zenodo archives the release");
-  assert.doesNotMatch(citation, /25799519|25799520/, "CITATION.cff must not carry a DOI for a different version");
+  assert.match(citation, /doi: "10\.5281\/zenodo\.25800823"/);
+  assert.doesNotMatch(citation, /25799519|25799520/, "CITATION.cff must contain only the DOI for the cited v0.6.0 version");
   assert.doesNotMatch(references, /[\u0000-\u0008\u000B\u000C\u000E-\u001F]/, "Scientific-reference equations must not contain invisible control characters");
   const referenceNumbers = [...references.matchAll(/^(\d+)\./gm)].map((match) => Number(match[1]));
   assert.deepEqual(referenceNumbers, Array.from({ length: 29 }, (_, index) => index + 1), "Scientific references must be numbered consecutively");
@@ -490,15 +490,16 @@ test("Zenodo badges and citation guidance distinguish the version DOI from the c
   const readme = await readFile(new URL("README.md", ROOT), "utf8");
   const citation = await readFile(new URL("CITATION.cff", ROOT), "utf8");
   const packageData = JSON.parse(await readFile(new URL("package.json", ROOT), "utf8"));
-  assert.match(readme, /Previous archived version DOI v0\.5\.0/);
+  assert.match(readme, /Version DOI v0\.6\.0/);
   assert.match(readme, /Concept DOI — all versions/);
-  assert.match(readme, /https:\/\/zenodo\.org\/badge\/DOI\/10\.5281\/zenodo\.25799520\.svg/);
+  assert.match(readme, /https:\/\/zenodo\.org\/badge\/DOI\/10\.5281\/zenodo\.25800823\.svg/);
   assert.match(readme, /https:\/\/zenodo\.org\/badge\/DOI\/10\.5281\/zenodo\.25799519\.svg/);
   assert.match(readme, /represents all versions and always resolves to the latest one/);
   assert.match(readme, /représente toutes les versions et renvoie toujours à la plus récente/);
   assert.match(readme, /representa todas las versiones y resuelve siempre a la última/);
-  assert.doesNotMatch(citation, /doi:/, "The next Zenodo DOI is not available until v0.6.0 is archived");
-  assert.equal(packageData.version, "0.6.0", "Package metadata must describe the pending v0.6.0 release");
+  assert.match(citation, /doi: "10\.5281\/zenodo\.25800823"/);
+  assert.doesNotMatch(citation, /25799519|25799520/, "CITATION.cff must identify v0.6.0, not the concept or previous-version DOI");
+  assert.equal(packageData.version, "0.6.0", "Package metadata must describe the archived v0.6.0 release");
 });
 
 test("README uses GitHub-compatible math blocks and explains the formula rendering convention in three languages", async () => {
@@ -593,7 +594,8 @@ test("v0.6.0 package, citation and scientific references cover the quantum-optic
   const refs = await readFile(new URL("../docs/scientific-references.md", import.meta.url), "utf8");
   assert.equal(packageJson.version, "0.6.0");
   assert.match(citation, /version: "0\.6\.0"/);
-  assert.doesNotMatch(citation, /10\.5281\/zenodo\.25799520/);
+  assert.match(citation, /doi: "10\.5281\/zenodo\.25800823"/);
+  assert.doesNotMatch(citation, /10\.5281\/zenodo\.(?:25799519|25799520)/);
   for (const doi of ["10.1103/PhysRev.130.2529", "10.1103/PhysRev.131.2766", "10.1103/PhysRevLett.77.2154", "10.1038/177027a0", "10.1017/CBO9781139644105"]) assert.ok(refs.includes(doi), `Missing reference DOI ${doi}`);
 });
 

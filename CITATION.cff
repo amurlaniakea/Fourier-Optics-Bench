@@ -8,6 +8,7 @@ authors:
     given-names: "Pedro"
     email: "amurlaniakea@gmail.com"
 version: "0.6.0"
+doi: "10.5281/zenodo.25800823"
 date-released: "2026-12-30"
 license: "AGPL-3.0-or-later"
 url: "https://github.com/amurlaniakea/Fourier-Optics-Bench"
