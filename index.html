@@ -6,7 +6,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Banco óptico virtual para explorar difracción, interferencia y transformadas de Fourier ópticas.">
+  <meta name="description" content="Laboratorio óptico virtual para explorar difracción, interferometría, transformadas de Fourier y polarización.">
   <meta name="author" content="Pedro Sordo Martínez">
   <meta name="license" content="AGPL-3.0-or-later">
   <meta name="theme-color" content="#07111e">
@@ -26,6 +26,7 @@
       <a href="#fundamentos" data-i18n="navTheory">Fundamentos</a>
       <a href="#experiments" data-i18n="navExperiments">Experimentos</a>
       <a href="#fourier-2d" data-i18n="navFourier2D">Óptica 2D</a>
+      <a href="#interferometry" data-i18n="navInterferometry">Interferometría y polarización</a>
       <a href="https://github.com/amurlaniakea/Fourier-Optics-Bench" target="_blank" rel="noopener noreferrer" data-i18n="navRepository">Código fuente</a>
     </nav>
     <div class="top-actions">
@@ -219,6 +220,64 @@
         </div>
       </div>
       <p class="reference-footnote" data-i18n="approximationNote">Aproximación escalar de Fraunhofer con muestreo finito. No incluye aberraciones, polarización ni ruido del detector.</p>
+    </section>
+
+    <section id="interferometry" class="learning-section advanced-optics-section">
+      <div class="section-heading"><div><p class="section-kicker" data-i18n="sectionInterferometry">10 / INTERFEROMETRÍA Y ESTADOS DE POLARIZACIÓN</p><h2 data-i18n="interferometryTitle">Interferómetros y luz polarizada</h2><p class="section-intro" data-i18n="interferometryIntro">Explora la fase en un interferómetro de Michelson, las resonancias de una cavidad Fabry–Pérot y la transformación de estados de polarización con matrices de Jones.</p></div><span class="section-number">MICHELSON · FP · JONES</span></div>
+      <div class="physics-module-grid">
+        <article class="panel physics-module physics-michelson">
+          <div class="panel-heading"><div><p class="panel-index">12 — INTERFERENCIA DE DOS HACES</p><h3 data-i18n="michelsonTitle">Interferómetro de Michelson</h3></div><span class="mini-number">Δ(OPL) = 2 n Δx</span></div>
+          <p class="module-description" data-i18n="michelsonText">Un desplazamiento del espejo cambia dos veces el camino óptico. Cuenta los ciclos de franja y observa la intensidad en una salida ideal.</p>
+          <div class="module-controls">
+            <div class="control-group"><div class="control-label"><label for="michelson-displacement" data-i18n="mirrorDisplacement">Desplazamiento del espejo</label><output id="michelson-displacement-value" for="michelson-displacement">0.266 µm</output></div><input id="michelson-displacement" type="range" min="0" max="2" step="0.001" value="0.266"><div class="range-hints"><span>0 µm</span><span>2 µm</span></div></div>
+            <div class="control-group"><div class="control-label"><label for="michelson-index" data-i18n="mediumIndex">Índice del medio</label><output id="michelson-index-value" for="michelson-index">1.00</output></div><input id="michelson-index" type="range" min="1" max="1.5" step="0.01" value="1"><div class="range-hints"><span>1.00</span><span>1.50</span></div></div>
+          </div>
+          <div class="physics-metrics three-metrics">
+            <div class="physics-metric"><span data-i18n="opticalPathDifference">Diferencia de camino óptico</span><strong id="michelson-opd-value">532 nm</strong></div>
+            <div class="physics-metric"><span data-i18n="fringeShiftCount">Desplazamiento de franjas</span><strong id="michelson-fringe-value">1.00</strong></div>
+            <div class="physics-metric"><span data-i18n="outputIntensity">Intensidad de salida</span><strong id="michelson-intensity-value">100%</strong></div>
+          </div>
+          <div class="module-visual"><div class="screen-label"><span data-i18n="michelsonProfileTitle">INTENSIDAD FRENTE A POSICIÓN DEL ESPEJO</span><span>I/Iₘₐₓ</span></div><canvas id="michelson-canvas" class="physics-chart" role="img" aria-label="Michelson interferometer output intensity profile versus mirror position" data-i18n-aria="canvasMichelson"></canvas></div>
+          <p class="model-note" data-i18n="michelsonModelNote">Modelo ideal de dos haces con igual amplitud y visibilidad unidad. Δ(OPL) = 2 n Δx; no incluye alineación, pérdidas ni longitud de coherencia.</p>
+        </article>
+
+        <article class="panel physics-module physics-fabry">
+          <div class="panel-heading"><div><p class="panel-index">13 — INTERFERENCIA DE MÚLTIPLES HACES</p><h3 data-i18n="fabryPerotTitle">Interferómetro Fabry–Pérot</h3></div><span class="mini-number">T = 1 / (1 + F sin² δ/2)</span></div>
+          <div class="module-controls">
+            <div class="control-group"><div class="control-label"><label for="fp-length" data-i18n="fpCavityLength">Longitud de la cavidad</label><output id="fp-length-value" for="fp-length">100 µm</output></div><input id="fp-length" type="range" min="20" max="500" step="1" value="100"><div class="range-hints"><span>20 µm</span><span>500 µm</span></div></div>
+            <div class="control-group"><div class="control-label"><label for="fp-reflectivity" data-i18n="fpReflectivity">Reflectividad de cada espejo</label><output id="fp-reflectivity-value" for="fp-reflectivity">80%</output></div><input id="fp-reflectivity" type="range" min="10" max="95" step="1" value="80"><div class="range-hints"><span>10%</span><span>95%</span></div></div>
+          </div>
+          <div class="physics-metrics three-metrics">
+            <div class="physics-metric"><span data-i18n="fpTransmission">Transmitancia actual</span><strong id="fp-transmission-value">—</strong></div>
+            <div class="physics-metric"><span data-i18n="fpFinesse">Fineza ideal aproximada</span><strong id="fp-finesse-value">—</strong></div>
+            <div class="physics-metric"><span data-i18n="fpFsr">Rango espectral libre</span><strong id="fp-fsr-value">—</strong></div>
+          </div>
+          <div class="module-visual"><div class="screen-label"><span data-i18n="fpSpectrumTitle">TRANSMISIÓN ESPECTRAL · FUNCIÓN DE AIRY</span><span>T(λ)</span></div><canvas id="fabry-perot-canvas" class="physics-chart" role="img" aria-label="Ideal Fabry–Pérot interferometer transmittance spectrum" data-i18n-aria="canvasFabry"></canvas></div>
+          <p class="model-note" data-i18n="fpModelNote">Dos espejos idénticos, sin pérdidas y a incidencia normal. La fineza mostrada es π√R/(1−R); el ancho de línea y el rango espectral libre en nm son aproximaciones locales.</p>
+        </article>
+
+        <article class="panel physics-module physics-polarization">
+          <div class="panel-heading"><div><p class="panel-index">14 — ÓPTICA VECTORIAL / MATRICES DE JONES</p><h3 data-i18n="polarizationTitle">Polarización y placas retardadoras</h3></div><span class="mini-number">J = R(θ) · diag(1,eⁱδ) · R(−θ)</span></div>
+          <div class="polarization-layout">
+            <div class="module-controls polarization-controls">
+              <div class="control-group"><div class="control-label"><label for="pol-input-angle" data-i18n="polInputAngle">Ángulo de polarización de entrada</label><output id="pol-input-angle-value" for="pol-input-angle">45°</output></div><input id="pol-input-angle" type="range" min="0" max="180" step="1" value="45"></div>
+              <div class="control-group"><div class="control-label"><label for="pol-waveplate" data-i18n="polWaveplate">Elemento retardador</label></div><select id="pol-waveplate" class="mode-select"><option value="none" data-i18n="waveplateNone">Sin placa</option><option value="quarter" selected data-i18n="waveplateQuarter">Placa de cuarto de onda (λ/4)</option><option value="half" data-i18n="waveplateHalf">Placa de media onda (λ/2)</option></select></div>
+              <div class="control-group"><div class="control-label"><label for="pol-axis-angle" data-i18n="polAxisAngle">Ángulo del eje rápido</label><output id="pol-axis-angle-value" for="pol-axis-angle">0°</output></div><input id="pol-axis-angle" type="range" min="0" max="180" step="1" value="0"></div>
+              <div class="control-group"><div class="control-label"><label for="pol-analyzer-angle" data-i18n="polAnalyzerAngle">Ángulo del analizador</label><output id="pol-analyzer-angle-value" for="pol-analyzer-angle">0°</output></div><input id="pol-analyzer-angle" type="range" min="0" max="180" step="1" value="0"></div>
+            </div>
+            <div class="polarization-visual">
+              <div class="screen-label"><span data-i18n="polEllipseTitle">ELIPSE DE POLARIZACIÓN</span><span>Eₓ / Eᵧ</span></div>
+              <canvas id="polarization-canvas" class="polarization-canvas" role="img" aria-label="Ellipse traced by the electric-field tip over one cycle" data-i18n-aria="canvasPolarization"></canvas>
+              <div class="physics-metrics polarization-metrics">
+                <div class="physics-metric"><span data-i18n="polTransmission">Transmisión tras el analizador</span><strong id="pol-transmission-value">50%</strong></div>
+                <div class="physics-metric"><span data-i18n="polState">Estado tras la placa</span><strong id="pol-state-value">Circular</strong></div>
+              </div>
+              <p class="stokes-readout"><span data-i18n="polStokes">Stokes normalizados</span>: <strong id="pol-stokes-value">S₁ 0.00 · S₂ 0.00 · S₃ 1.00</strong></p>
+            </div>
+          </div>
+          <p class="model-note" data-i18n="polModelNote">Cálculo ideal con vectores de Jones: entrada lineal, una placa retardadora sin absorción y un analizador lineal. La convención de fase es E(t)=Re{E exp(−iωt)}.</p>
+        </article>
+      </div>
     </section>
 
     <section class="theory-grid">

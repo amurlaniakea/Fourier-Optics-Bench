@@ -455,3 +455,156 @@ export function simulate(config = {}) {
     mode: settings.mode
   };
 }
+
+
+const SPEED_OF_LIGHT_M_S = 299_792_458;
+
+/**
+ * Ideal Michelson interferometer at one output port. Mirror displacement is
+ * doubled on the round trip, so OPD = 2 n Δx and I/Imax = cos²(π OPD/λ).
+ */
+export function calculateMichelson(wavelengthNm, mirrorDisplacementUm, refractiveIndex = 1) {
+  if (![wavelengthNm, mirrorDisplacementUm, refractiveIndex].every(Number.isFinite)
+    || !(wavelengthNm > 0) || mirrorDisplacementUm < 0 || !(refractiveIndex > 0)) {
+    throw new RangeError("Wavelength and refractive index must be positive; mirror displacement must be non-negative.");
+  }
+  const wavelengthM = wavelengthNm * 1e-9;
+  const displacementM = mirrorDisplacementUm * 1e-6;
+  const opticalPathDifferenceM = 2 * refractiveIndex * displacementM;
+  const phaseRad = 2 * Math.PI * opticalPathDifferenceM / wavelengthM;
+  const fringeCount = opticalPathDifferenceM / wavelengthM;
+  const intensityNormalized = (1 + Math.cos(phaseRad)) / 2;
+  return {
+    opticalPathDifferenceNm: opticalPathDifferenceM * 1e9,
+    phaseRad,
+    phaseCycles: phaseRad / (2 * Math.PI),
+    fringeCount,
+    intensityNormalized: Math.max(0, Math.min(1, intensityNormalized)),
+    displacementPeriodUm: wavelengthM / (2 * refractiveIndex) * 1e6
+  };
+}
+
+/** Generate a local Michelson output-intensity trace around the selected mirror position. */
+export function simulateMichelsonProfile(wavelengthNm, centerDisplacementUm, refractiveIndex = 1, samples = 501) {
+  if (!Number.isInteger(samples) || samples < 2 || samples > 20_001) {
+    throw new RangeError("Michelson profile needs between 2 and 20001 samples.");
+  }
+  const selected = calculateMichelson(wavelengthNm, centerDisplacementUm, refractiveIndex);
+  const span = 3 * selected.displacementPeriodUm;
+  const displacementUm = new Float64Array(samples);
+  const intensity = new Float64Array(samples);
+  const wavelengthM = wavelengthNm * 1e-9;
+  for (let index = 0; index < samples; index += 1) {
+    const position = centerDisplacementUm - span + 2 * span * index / (samples - 1);
+    const phase = 4 * Math.PI * refractiveIndex * position * 1e-6 / wavelengthM;
+    displacementUm[index] = position;
+    intensity[index] = (1 + Math.cos(phase)) / 2;
+  }
+  return { displacementUm, intensity, center: selected };
+}
+
+/**
+ * Ideal lossless, symmetric Fabry–Pérot etalon at normal incidence.
+ * Reflectivity is an intensity reflectance, shared by both mirrors.
+ */
+export function calculateFabryPerot(wavelengthNm, cavityLengthUm, reflectivity, refractiveIndex = 1) {
+  if (![wavelengthNm, cavityLengthUm, reflectivity, refractiveIndex].every(Number.isFinite)
+    || !(wavelengthNm > 0) || !(cavityLengthUm > 0) || reflectivity < 0 || reflectivity >= 1
+    || !(refractiveIndex > 0)) {
+    throw new RangeError("Wavelength, cavity length and refractive index must be positive; reflectivity must be in [0, 1).");
+  }
+  const wavelengthM = wavelengthNm * 1e-9;
+  const cavityLengthM = cavityLengthUm * 1e-6;
+  const phaseRad = 4 * Math.PI * refractiveIndex * cavityLengthM / wavelengthM;
+  const coefficientOfFinesse = 4 * reflectivity / (1 - reflectivity) ** 2;
+  const transmission = 1 / (1 + coefficientOfFinesse * Math.sin(phaseRad / 2) ** 2);
+  const finesse = reflectivity === 0 ? 0 : Math.PI * Math.sqrt(reflectivity) / (1 - reflectivity);
+  const freeSpectralRangeHz = SPEED_OF_LIGHT_M_S / (2 * refractiveIndex * cavityLengthM);
+  const freeSpectralRangeNm = wavelengthNm ** 2 / (2 * refractiveIndex * cavityLengthUm * 1000);
+  return {
+    phaseRad,
+    transmission,
+    coefficientOfFinesse,
+    finesse,
+    freeSpectralRangeHz,
+    freeSpectralRangeNm,
+    approximateLinewidthNm: finesse > 0 ? freeSpectralRangeNm / finesse : null,
+    interferenceOrder: 2 * refractiveIndex * cavityLengthM / wavelengthM
+  };
+}
+
+/** Sample an ideal Fabry–Pérot transmission spectrum over approximately five FSRs. */
+export function simulateFabryPerotSpectrum(wavelengthNm, cavityLengthUm, reflectivity, refractiveIndex = 1, samples = 2401) {
+  if (!Number.isInteger(samples) || samples < 101 || samples > 20_001) {
+    throw new RangeError("Fabry–Pérot spectrum needs between 101 and 20001 samples.");
+  }
+  const metrics = calculateFabryPerot(wavelengthNm, cavityLengthUm, reflectivity, refractiveIndex);
+  const halfSpanNm = Math.min(wavelengthNm * 0.08, Math.max(0.15, 2.5 * metrics.freeSpectralRangeNm));
+  const wavelength = new Float64Array(samples);
+  const transmission = new Float64Array(samples);
+  for (let index = 0; index < samples; index += 1) {
+    const lambdaNm = wavelengthNm - halfSpanNm + 2 * halfSpanNm * index / (samples - 1);
+    wavelength[index] = lambdaNm;
+    transmission[index] = calculateFabryPerot(lambdaNm, cavityLengthUm, reflectivity, refractiveIndex).transmission;
+  }
+  return { wavelengthNm: wavelength, transmission, metrics };
+}
+
+/**
+ * Jones-calculus model: linearly polarized input, an optional ideal retarder,
+ * and a linear analyzer. Complex-field convention is E(t)=Re{E exp(-iωt)}.
+ */
+export function calculatePolarization(config = {}) {
+  const inputAngleDeg = config.inputAngleDeg ?? 45;
+  const waveplate = config.waveplate ?? "quarter";
+  const waveplateAngleDeg = config.waveplateAngleDeg ?? 0;
+  const analyzerAngleDeg = config.analyzerAngleDeg ?? 0;
+  if (![inputAngleDeg, waveplateAngleDeg, analyzerAngleDeg].every(Number.isFinite)) {
+    throw new RangeError("Polarization angles must be finite.");
+  }
+  if (!["none", "quarter", "half"].includes(waveplate)) {
+    throw new RangeError("Waveplate must be none, quarter or half.");
+  }
+
+  const toRad = (degrees) => degrees * Math.PI / 180;
+  const input = toRad(inputAngleDeg);
+  const axis = toRad(waveplateAngleDeg);
+  const analyzer = toRad(analyzerAngleDeg);
+  const retardance = waveplate === "quarter" ? Math.PI / 2 : waveplate === "half" ? Math.PI : 0;
+  const inputX = Math.cos(input);
+  const inputY = Math.sin(input);
+  const localFast = Math.cos(axis) * inputX + Math.sin(axis) * inputY;
+  const localSlow = -Math.sin(axis) * inputX + Math.cos(axis) * inputY;
+  const slowReal = localSlow * Math.cos(retardance);
+  const slowImag = localSlow * Math.sin(retardance);
+  const exReal = Math.cos(axis) * localFast - Math.sin(axis) * slowReal;
+  const exImag = -Math.sin(axis) * slowImag;
+  const eyReal = Math.sin(axis) * localFast + Math.cos(axis) * slowReal;
+  const eyImag = Math.cos(axis) * slowImag;
+
+  const intensityX = exReal ** 2 + exImag ** 2;
+  const intensityY = eyReal ** 2 + eyImag ** 2;
+  const crossReal = exReal * eyReal + exImag * eyImag;
+  const crossImag = exImag * eyReal - exReal * eyImag;
+  const s0 = intensityX + intensityY;
+  const s1 = intensityX - intensityY;
+  const s2 = 2 * crossReal;
+  const s3 = 2 * crossImag;
+  const normalization = s0 || 1;
+  const normalizedStokes = { s1: s1 / normalization, s2: s2 / normalization, s3: s3 / normalization };
+  const circularMagnitude = Math.abs(normalizedStokes.s3);
+  const polarizationState = circularMagnitude >= 0.98 ? "circular" : circularMagnitude > 0.02 ? "elliptical" : "linear";
+
+  const analyzerX = Math.cos(analyzer);
+  const analyzerY = Math.sin(analyzer);
+  const amplitudeReal = analyzerX * exReal + analyzerY * eyReal;
+  const amplitudeImag = analyzerX * exImag + analyzerY * eyImag;
+  const transmission = (amplitudeReal ** 2 + amplitudeImag ** 2) / normalization;
+  return {
+    jones: { exReal, exImag, eyReal, eyImag },
+    stokes: normalizedStokes,
+    polarizationState,
+    transmission: Math.max(0, Math.min(1, transmission)),
+    retardanceRad: retardance
+  };
+}

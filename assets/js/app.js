@@ -2,7 +2,7 @@
  * Copyright (C) 2026 Pedro Sordo Martínez <amurlaniakea@gmail.com>
  */
 
-import { DEFAULT_CONFIG, calculateTeachingMetrics, simulate, simulateFourier2D, airyIntensityNormalized, calculateRayleigh } from "./optics.js";
+import { DEFAULT_CONFIG, calculateTeachingMetrics, simulate, simulateFourier2D, airyIntensityNormalized, calculateRayleigh, calculateMichelson, simulateMichelsonProfile, calculateFabryPerot, simulateFabryPerotSpectrum, calculatePolarization } from "./optics.js";
 import { TRANSLATIONS, translate } from "./i18n.js";
 
 const state = {
@@ -43,6 +43,30 @@ const rayleighControls = {
   limitValue: element("rayleigh-limit-value"),
   ratioValue: element("rayleigh-ratio-value"),
   status: element("rayleigh-status")
+};
+
+const michelsonControls = {
+  displacement: element("michelson-displacement"),
+  displacementValue: element("michelson-displacement-value"),
+  refractiveIndex: element("michelson-index"),
+  refractiveIndexValue: element("michelson-index-value")
+};
+
+const fabryControls = {
+  length: element("fp-length"),
+  lengthValue: element("fp-length-value"),
+  reflectivity: element("fp-reflectivity"),
+  reflectivityValue: element("fp-reflectivity-value")
+};
+
+const polarizationControls = {
+  inputAngle: element("pol-input-angle"),
+  inputAngleValue: element("pol-input-angle-value"),
+  waveplate: element("pol-waveplate"),
+  axisAngle: element("pol-axis-angle"),
+  axisAngleValue: element("pol-axis-angle-value"),
+  analyzerAngle: element("pol-analyzer-angle"),
+  analyzerAngleValue: element("pol-analyzer-angle-value")
 };
 
 function currentText(key) {
@@ -381,6 +405,122 @@ function drawRayleigh() {
   drawRayleighProfile(element("rayleigh-profile-canvas"), metrics.ratio);
 }
 
+
+function drawMichelson() {
+  const displacement = Number(michelsonControls.displacement.value);
+  const refractiveIndex = Number(michelsonControls.refractiveIndex.value);
+  const result = calculateMichelson(state.wavelengthNm, displacement, refractiveIndex);
+  const profile = simulateMichelsonProfile(state.wavelengthNm, displacement, refractiveIndex);
+  michelsonControls.displacementValue.textContent = `${displacement.toFixed(3)} µm`;
+  michelsonControls.refractiveIndexValue.textContent = refractiveIndex.toFixed(2);
+  element("michelson-opd-value").textContent = `${result.opticalPathDifferenceNm.toFixed(1)} nm`;
+  element("michelson-fringe-value").textContent = result.fringeCount.toFixed(2);
+  element("michelson-intensity-value").textContent = `${(result.intensityNormalized * 100).toFixed(1)}%`;
+  drawLine(element("michelson-canvas"), profile.displacementUm, profile.intensity, {
+    xMin: profile.displacementUm[0],
+    xMax: profile.displacementUm.at(-1),
+    yMin: 0,
+    yMax: 1,
+    xLabel: currentText("michelsonProfileAxis"),
+    yLabel: currentText("axisIntensity"),
+    xDecimals: 3
+  });
+}
+
+function drawFabryPerot() {
+  const length = Number(fabryControls.length.value);
+  const reflectivity = Number(fabryControls.reflectivity.value) / 100;
+  const metrics = calculateFabryPerot(state.wavelengthNm, length, reflectivity);
+  const spectrum = simulateFabryPerotSpectrum(state.wavelengthNm, length, reflectivity);
+  fabryControls.lengthValue.textContent = `${length} µm`;
+  fabryControls.reflectivityValue.textContent = `${(reflectivity * 100).toFixed(0)}%`;
+  element("fp-transmission-value").textContent = `${(metrics.transmission * 100).toFixed(1)}%`;
+  element("fp-finesse-value").textContent = metrics.finesse.toFixed(1);
+  element("fp-fsr-value").textContent = `${metrics.freeSpectralRangeNm.toFixed(3)} nm`;
+  drawLine(element("fabry-perot-canvas"), spectrum.wavelengthNm, spectrum.transmission, {
+    xMin: spectrum.wavelengthNm[0],
+    xMax: spectrum.wavelengthNm.at(-1),
+    yMin: 0,
+    yMax: 1,
+    xLabel: currentText("fpSpectrumAxis"),
+    yLabel: currentText("fpTransmission"),
+    xDecimals: 2
+  });
+}
+
+function drawPolarizationEllipse(canvas, result) {
+  const { context: ctx, width, height } = canvasContext(canvas);
+  ctx.clearRect(0, 0, width, height);
+  ctx.fillStyle = themeColor("--panel-raised");
+  ctx.fillRect(0, 0, width, height);
+  const centerX = width / 2;
+  const centerY = height / 2;
+  const scale = Math.max(12, Math.min(width, height) * 0.37);
+  ctx.strokeStyle = themeColor("--grid");
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(centerX - scale * 1.15, centerY);
+  ctx.lineTo(centerX + scale * 1.15, centerY);
+  ctx.moveTo(centerX, centerY - scale * 1.15);
+  ctx.lineTo(centerX, centerY + scale * 1.15);
+  ctx.stroke();
+  ctx.fillStyle = themeColor("--muted");
+  ctx.font = "13px system-ui, sans-serif";
+  ctx.fillText("Eₓ", centerX + scale * 1.08, centerY - 8);
+  ctx.fillText("Eᵧ", centerX + 8, centerY - scale * 1.08);
+  ctx.strokeStyle = "rgba(117,191,255,.28)";
+  ctx.setLineDash([4, 5]);
+  ctx.beginPath();
+  ctx.arc(centerX, centerY, scale, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  const { exReal, exImag, eyReal, eyImag } = result.jones;
+  ctx.beginPath();
+  for (let index = 0; index <= 360; index += 1) {
+    const phase = 2 * Math.PI * index / 360;
+    const x = exReal * Math.cos(phase) + exImag * Math.sin(phase);
+    const y = eyReal * Math.cos(phase) + eyImag * Math.sin(phase);
+    const px = centerX + x * scale;
+    const py = centerY - y * scale;
+    if (index === 0) ctx.moveTo(px, py);
+    else ctx.lineTo(px, py);
+  }
+  ctx.closePath();
+  ctx.fillStyle = "rgba(94,234,212,.16)";
+  ctx.fill();
+  ctx.strokeStyle = themeColor("--accent");
+  ctx.lineWidth = 3;
+  ctx.stroke();
+  ctx.fillStyle = themeColor("--violet");
+  ctx.beginPath();
+  ctx.arc(centerX + exReal * scale, centerY - eyReal * scale, 4, 0, Math.PI * 2);
+  ctx.fill();
+}
+
+function drawPolarization() {
+  const inputAngleDeg = Number(polarizationControls.inputAngle.value);
+  const waveplate = polarizationControls.waveplate.value;
+  const waveplateAngleDeg = Number(polarizationControls.axisAngle.value);
+  const analyzerAngleDeg = Number(polarizationControls.analyzerAngle.value);
+  const result = calculatePolarization({ inputAngleDeg, waveplate, waveplateAngleDeg, analyzerAngleDeg });
+  polarizationControls.inputAngleValue.textContent = `${inputAngleDeg}°`;
+  polarizationControls.axisAngleValue.textContent = `${waveplateAngleDeg}°`;
+  polarizationControls.analyzerAngleValue.textContent = `${analyzerAngleDeg}°`;
+  element("pol-transmission-value").textContent = `${(result.transmission * 100).toFixed(1)}%`;
+  const stateKey = result.polarizationState === "linear" ? "polStateLinear"
+    : result.polarizationState === "elliptical" ? "polStateElliptical" : "polStateCircular";
+  element("pol-state-value").textContent = currentText(stateKey);
+  element("pol-stokes-value").textContent = `S₁ ${result.stokes.s1.toFixed(2)} · S₂ ${result.stokes.s2.toFixed(2)} · S₃ ${result.stokes.s3.toFixed(2)}`;
+  drawPolarizationEllipse(element("polarization-canvas"), result);
+}
+
+function drawInterferometry() {
+  drawMichelson();
+  drawFabryPerot();
+  drawPolarization();
+}
+
 function drawAll() {
   readControls();
   updateValues();
@@ -458,6 +598,8 @@ function reset() {
   controls.distance.value = state.distanceM;
   controls.mode.value = state.mode;
   drawAll();
+  drawRayleigh();
+  drawInterferometry();
 }
 
 function setLanguage(language) {
@@ -466,6 +608,7 @@ function setLanguage(language) {
   drawAll();
   drawFourier2D();
   drawRayleigh();
+  drawInterferometry();
 }
 
 function setTheme(theme) {
@@ -475,12 +618,13 @@ function setTheme(theme) {
   drawAll();
   drawFourier2D();
   drawRayleigh();
+  drawInterferometry();
 }
 
 [controls.wavelength, controls.slitWidth, controls.slitPeriod, controls.slitCount, controls.distance, controls.mode]
   .forEach((control) => control.addEventListener("input", drawAll));
 controls.language.addEventListener("change", (event) => setLanguage(event.target.value));
-controls.wavelength.addEventListener("input", drawRayleigh);
+controls.wavelength.addEventListener("input", () => { drawRayleigh(); drawMichelson(); drawFabryPerot(); });
 [fourierControls.shape, fourierControls.filter, fourierControls.cutoff].forEach((control) => {
   control.addEventListener("input", drawFourier2D);
   control.addEventListener("change", drawFourier2D);
@@ -490,15 +634,25 @@ controls.wavelength.addEventListener("input", drawRayleigh);
 });
 controls.theme.addEventListener("click", () => setTheme(state.theme === "dark" ? "light" : "dark"));
 controls.reset.addEventListener("click", reset);
+[michelsonControls.displacement, michelsonControls.refractiveIndex].forEach((control) => {
+  control.addEventListener("input", drawMichelson);
+});
+[fabryControls.length, fabryControls.reflectivity].forEach((control) => {
+  control.addEventListener("input", drawFabryPerot);
+});
+[polarizationControls.inputAngle, polarizationControls.axisAngle, polarizationControls.analyzerAngle]
+  .forEach((control) => control.addEventListener("input", drawPolarization));
+polarizationControls.waveplate.addEventListener("change", drawPolarization);
 document.querySelectorAll("[data-preset]").forEach((button) => {
   button.addEventListener("click", () => setPreset(button.dataset.preset));
 });
 document.querySelectorAll("[data-lesson]").forEach((button) => {
   button.addEventListener("click", () => setLesson(button.dataset.lesson));
 });
-window.addEventListener("resize", () => window.requestAnimationFrame(() => { drawAll(); drawFourier2D(); drawRayleigh(); }));
+window.addEventListener("resize", () => window.requestAnimationFrame(() => { drawAll(); drawFourier2D(); drawRayleigh(); drawInterferometry(); }));
 
 applyTranslations();
 drawAll();
 drawFourier2D();
 drawRayleigh();
+drawInterferometry();

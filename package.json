@@ -1,9 +1,9 @@
 {
   "name": "fourier-optics-bench",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "private": true,
   "type": "module",
-  "description": "Zero-dependency virtual Fourier optics teaching laboratory",
+  "description": "Zero-dependency virtual optics teaching laboratory",
   "author": {
     "name": "Pedro Sordo Martínez",
     "email": "amurlaniakea@gmail.com"

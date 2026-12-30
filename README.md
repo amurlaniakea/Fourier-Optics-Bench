@@ -3,7 +3,7 @@
 
 # Fourier-Optics-Bench
 
-**Interactive Fourier-optics teaching laboratory** · Diffraction · Interference · Optical Fourier transforms
+**Interactive optics teaching laboratory** · Diffraction · Interference · Fourier optics · Interferometry · Polarization
 
 [Open the live GitHub Pages site](https://amurlaniakea.github.io/Fourier-Optics-Bench/) · [Source code](https://github.com/amurlaniakea/Fourier-Optics-Bench) · [Scientific references](docs/scientific-references.md)
 
@@ -29,6 +29,9 @@ Fourier-Optics-Bench es un banco óptico virtual para docencia. Permite cambiar 
 - **Aperturas 2D:** máscaras circulares, cuadradas, rectangulares y hexagonales, con espectros de Fraunhofer calculados mediante FFT 2D y pistas de observación para cada geometría.
 - **Filtrado espacial 4f:** filtros pasa-bajos, pasa-altos y paso de banda aplicados al campo complejo en el plano de Fourier; se muestra la reconstrucción.
 - **Disco de Airy y Rayleigh:** patrón de una abertura circular, perfil de dos fuentes puntuales y límite angular `θᵣ ≈ 1,22 λ / D`.
+- **Interferómetro de Michelson:** diferencia de camino óptico `Δ(OPL) = 2 n Δx`, ciclos de franja e intensidad ideal en una salida.
+- **Interferómetro Fabry–Pérot:** función de Airy, transmisión resonante, fineza ideal aproximada y rango espectral libre.
+- **Polarización de Jones:** entrada lineal, placas de cuarto/medio de onda, analizador, parámetros de Stokes y elipse de polarización.
 
 ### Uso local
 
@@ -62,6 +65,10 @@ Para una abertura circular de diámetro `D`, el patrón de Airy ideal es `I(r)/I
 
 El diagrama 4f es conceptual: la primera lente realiza la transformada en su plano focal posterior, el filtro modifica el espectro y la segunda lente reconstruye la imagen. La simulación discreta omite factores de fase global, escalas físicas de los planos focales y aberraciones de lente.
 
+### Interferometría y polarización
+
+El módulo Michelson utiliza `Δ(OPL) = 2 n Δx`, el número de franjas `m = Δ(OPL)/λ` y la salida ideal de dos haces equilibrados `I/Imax = [1 + cos(2π Δ(OPL)/λ)]/2`. El módulo Fabry–Pérot modela dos espejos idénticos sin pérdidas y a incidencia normal mediante la transmisión de Airy `T = 1/[1 + F sin²(δ/2)]`, donde `F = 4R/(1−R)²` y `δ = 4πnL/λ`. Muestra la fineza ideal aproximada `π√R/(1−R)` y el rango espectral libre local `Δλ ≈ λ²/(2nL)`. El módulo de Jones aplica un retardador ideal `J(θ,δ) = R(θ) diag(1,e^{iδ}) R(−θ)` seguido de un analizador lineal; muestra parámetros de Stokes normalizados y la elipse de polarización. Sin retardador, la transmisión del analizador se reduce a la ley de Malus.
+
 ### Modelo físico y límites
 
 Para N rendijas idénticas de anchura `a`, periodo `d` y longitud de onda `λ`, el modelo de Fraunhofer normalizado es:
@@ -74,7 +81,7 @@ I(\theta)=\operatorname{sinc}^2(\alpha)\left[\frac{\sin(N\beta)}{N\sin(\beta)}\r
 
 La implementación numérica obtiene el campo lejano mediante una FFT radix-2 de la apertura muestreada. El modo Fresnel aplica el propagador paraxial `H(fₓ) = exp(−i π λ z fₓ²)` en el dominio de frecuencias espaciales.
 
-Es un modelo **escalar, monocromático, coherente e idealizado**. La extensión 2D utiliza máscaras binarias muestreadas y una FFT 2D finita; no representa polarización, aberraciones, reflectividad, espectro finito, efectos vectoriales, ruido del detector ni propagación vectorial. Los filtros son máscaras de amplitud ideales y el número de muestras limita la resolución espacial y espectral. La propagación de Fresnel del banco principal sigue siendo 1D y paraxial; el resultado depende del tamaño del dominio y del muestreo. No debe interpretarse como sustituto de un diseño óptico validado ni de una medición experimental.
+Los propagadores de difracción y Fourier son **modelos escalares, monocromáticos, coherentes e idealizados**. La extensión 2D utiliza máscaras binarias muestreadas y una FFT 2D finita; esos módulos de propagación no incorporan polarización vectorial, aberraciones, reflectividad, ancho espectral, ruido del detector ni propagación vectorial. El módulo Jones independiente modela la polarización de una onda plana a través de elementos ideales sin absorción; no acopla la polarización al solucionador de difracción. Los filtros son máscaras de amplitud ideales y el número de muestras limita la resolución espacial y espectral. La propagación de Fresnel del banco principal sigue siendo 1D y paraxial; el resultado depende del tamaño del dominio y del muestreo. No debe interpretarse como sustituto de un diseño óptico validado ni de una medición experimental.
 
 ### Idiomas y accesibilidad
 
@@ -113,6 +120,9 @@ Fourier-Optics-Bench est un banc optique virtuel destiné à l’enseignement. I
 - **Ouvertures 2D :** masques circulaires, carrés, rectangulaires et hexagonaux, avec spectres de Fraunhofer calculés par FFT 2D et des observations propres à chaque géométrie.
 - **Filtrage spatial 4f :** filtres passe-bas, passe-haut et passe-bande appliqués au champ complexe dans le plan de Fourier, avec reconstruction.
 - **Disque d’Airy et Rayleigh :** figure d’une ouverture circulaire, profil de deux sources ponctuelles et limite angulaire `θᵣ ≈ 1,22 λ / D`.
+- **Interféromètre de Michelson :** différence de chemin optique `Δ(OPL) = 2 n Δx`, déplacement des franges et intensité idéale à une sortie.
+- **Interféromètre Fabry–Pérot :** fonction d’Airy, transmission résonante, finesse idéale approximative et intervalle spectral libre.
+- **Polarisation de Jones :** entrée linéaire, lames quart/demi-onde, analyseur, paramètres de Stokes et ellipse de polarisation.
 
 ### Utilisation locale
 
@@ -144,6 +154,10 @@ Le module bidimensionnel calcule la transformée de Fourier discrète de masques
 
 Pour une ouverture circulaire de diamètre `D`, la figure d’Airy idéale est `I(r)/I(0) = [2 J₁(v)/v]²`, avec `v = π D r/(λ f)`. Le premier zéro de `J₁` est à `v ≈ 3,8317`, d’où le premier minimum angulaire `θᵣ ≈ 1,22 λ/D`. Le comparateur de deux sources additionne deux profils d’intensité d’Airy décalés et indique le seuil selon le critère de Rayleigh. Il partage la longueur d’onde choisie dans le banc principal.
 
+### Interférométrie et polarisation
+
+Le module Michelson utilise `Δ(OPL) = 2 n Δx`, le nombre de franges `m = Δ(OPL)/λ` et la relation idéale à deux faisceaux équilibrés `I/Imax = [1 + cos(2π Δ(OPL)/λ)]/2`. Le module Fabry–Pérot modélise deux miroirs identiques sans pertes en incidence normale avec la transmission d’Airy `T = 1/[1 + F sin²(δ/2)]`, `F = 4R/(1−R)²` et `δ = 4πnL/λ`. Il affiche la finesse idéale approximative `π√R/(1−R)` et l’intervalle spectral libre local en longueur d’onde `Δλ ≈ λ²/(2nL)`. Le module de Jones applique un retardateur idéal `J(θ,δ) = R(θ) diag(1,e^{iδ}) R(−θ)`, puis un analyseur linéaire ; il affiche les paramètres de Stokes normalisés et l’ellipse de polarisation. Sans lame, la transmission de l’analyseur retrouve la loi de Malus.
+
 Le schéma 4f est conceptuel : la première lentille réalise la transformée dans son plan focal image, le filtre modifie le spectre et la seconde lentille reconstruit l’image. La simulation discrète omet les facteurs de phase globale, les échelles physiques des plans focaux et les aberrations des lentilles.
 
 ### Modèle physique et limites
@@ -158,7 +172,7 @@ I(\theta)=\operatorname{sinc}^2(\alpha)\left[\frac{\sin(N\beta)}{N\sin(\beta)}\r
 
 L’implémentation numérique calcule le champ lointain avec une FFT radix-2 de l’ouverture échantillonnée. Le mode Fresnel applique le propagateur paraxial `H(fₓ) = exp(−i π λ z fₓ²)` dans le domaine des fréquences spatiales.
 
-Il s’agit d’un modèle **scalaire, monochromatique, cohérent et idéalisé**. L’extension 2D utilise des masques binaires échantillonnés et une FFT 2D finie ; la polarisation, les aberrations, la réflectivité, la largeur spectrale, les effets vectoriels, le bruit du détecteur et la propagation vectorielle ne sont pas représentés. Les filtres sont des masques d’amplitude idéaux et le nombre d’échantillons limite la résolution spatiale et spectrale. L’approximation de Fresnel est paraxiale ; le résultat dépend de la taille du domaine et de l’échantillonnage. Cette simulation ne remplace ni une conception optique validée ni une mesure expérimentale.
+Les propagateurs de diffraction et de Fourier sont des **modèles scalaires, monochromatiques, cohérents et idéalisés**. Leur extension 2D utilise des masques binaires échantillonnés et une FFT 2D finie ; ces modules de propagation ne prennent pas en compte la polarisation vectorielle, les aberrations, la réflectivité, la largeur spectrale ni le bruit du détecteur. Le module Jones séparé modélise la polarisation d’une onde plane à travers des éléments idéaux sans absorption ; il n’introduit pas de couplage avec le solveur de diffraction. Les filtres sont des masques d’amplitude idéaux et le nombre d’échantillons limite la résolution spatiale et spectrale. L’approximation de Fresnel est paraxiale ; le résultat dépend de la taille du domaine et de l’échantillonnage. Cette simulation ne remplace ni une conception optique validée ni une mesure expérimentale.
 
 ### Langues et accessibilité
 
@@ -197,6 +211,9 @@ Fourier-Optics-Bench is a virtual optical bench for teaching. It lets learners c
 - **2D apertures:** circular, square, rectangular, and hexagonal binary masks with Fraunhofer spectra computed by a 2D FFT, plus shape-specific observation prompts.
 - **4f spatial filtering:** low-pass, high-pass, and band-pass masks applied to the complex field in the Fourier plane, followed by reconstruction.
 - **Airy disk and Rayleigh criterion:** circular-aperture pattern, two-point-source profile, and angular limit `θᵣ ≈ 1.22 λ / D`.
+- **Michelson interferometer:** optical path difference `Δ(OPL) = 2 n Δx`, fringe cycles, and ideal output intensity.
+- **Fabry–Pérot interferometer:** Airy function, resonant transmission, approximate ideal finesse, and free spectral range.
+- **Jones polarization:** linear input, quarter-/half-wave plates, analyzer, Stokes parameters, and polarization ellipse.
 
 ### Run locally
 
@@ -228,6 +245,10 @@ The 2D module computes the discrete Fourier transform of binary two-dimensional 
 
 For a circular aperture of diameter `D`, the ideal Airy pattern is `I(r)/I(0) = [2 J₁(v)/v]²`, with `v = π D r/(λ f)`. The first zero of `J₁` occurs at `v ≈ 3.8317`, giving the first-minimum angle `θᵣ ≈ 1.22 λ/D`. The two-source comparator adds two laterally shifted Airy intensity profiles and reports the threshold according to Rayleigh’s criterion. It shares the wavelength selected in the main bench.
 
+### Interferometry and polarization
+
+The Michelson module uses `Δ(OPL) = 2 n Δx`, fringe count `m = Δ(OPL)/λ`, and the ideal balanced-output relation `I/Imax = [1 + cos(2π Δ(OPL)/λ)]/2`. The Fabry–Pérot module models two identical, lossless mirrors at normal incidence with Airy transmission `T = 1/[1 + F sin²(δ/2)]`, `F = 4R/(1−R)²`, and `δ = 4πnL/λ`. It reports approximate ideal finesse `π√R/(1−R)` and local wavelength free spectral range `Δλ ≈ λ²/(2nL)`. The Jones module applies an ideal retarder `J(θ,δ) = R(θ) diag(1,e^{iδ}) R(−θ)` followed by a linear analyzer; it displays normalized Stokes parameters and the polarization ellipse. With no retarder, analyzer transmission reduces to Malus’ law.
+
 The 4f diagram is conceptual: the first lens forms the transform in its back focal plane, the filter modifies the spectrum, and the second lens reconstructs the image. The discrete simulation omits global phase factors, physical focal-plane coordinate scaling, and lens aberrations.
 
 ### Physical model and limitations
@@ -242,7 +263,7 @@ I(\theta)=\operatorname{sinc}^2(\alpha)\left[\frac{\sin(N\beta)}{N\sin(\beta)}\r
 
 The numerical implementation obtains the far field with a radix-2 FFT of the sampled aperture. Fresnel mode applies the paraxial propagator `H(fₓ) = exp(−i π λ z fₓ²)` in the spatial-frequency domain.
 
-This is an **idealized scalar, monochromatic, coherent model**. The 2D extension uses sampled binary masks and a finite 2D FFT; it does not represent polarization, aberrations, reflectivity, finite bandwidth, vector effects, detector noise, or vector propagation. The filters are ideal amplitude masks, and the finite sample count limits spatial and spectral resolution. The Fresnel approximation is paraxial; results depend on the simulation window and sampling. It is not a substitute for validated optical design or experimental measurement.
+The diffraction and Fourier propagators are **idealized scalar, monochromatic and coherent models**. Their 2D extension uses sampled binary masks and a finite 2D FFT; those propagation modules do not include vector polarization, aberrations, reflectivity, finite spectrum, detector noise or vector propagation. The separate Jones module models plane-wave polarization through ideal non-absorbing elements; it does not couple polarization back into the diffraction solver. The filters are ideal amplitude masks, and the finite sample count limits spatial and spectral resolution. The Fresnel approximation is paraxial; results depend on the simulation window and sampling. It is not a substitute for validated optical design or experimental measurement.
 
 ### Languages and accessibility
 

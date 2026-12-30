@@ -5,7 +5,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-import { fft, fft2D, createSlitAperture, create2DAperture, fraunhoferIntensity, calculateTeachingMetrics, simulate, simulateFourier2D, besselJ1, airyIntensityNormalized, calculateRayleigh, DEFAULT_CONFIG } from "../assets/js/optics.js";
+import { fft, fft2D, createSlitAperture, create2DAperture, fraunhoferIntensity, calculateTeachingMetrics, simulate, simulateFourier2D, besselJ1, airyIntensityNormalized, calculateRayleigh, calculateMichelson, simulateMichelsonProfile, calculateFabryPerot, simulateFabryPerotSpectrum, calculatePolarization, DEFAULT_CONFIG } from "../assets/js/optics.js";
 import { TRANSLATIONS, translate } from "../assets/js/i18n.js";
 
 const ROOT = new URL("../", import.meta.url);
@@ -168,6 +168,88 @@ test("Rayleigh limit uses wavelength and circular aperture diameter consistently
   assert.throws(() => calculateRayleigh(0, 25, 5), /positive and finite/i);
 });
 
+
+test("Michelson model doubles mirror travel and reproduces bright and dark outputs", () => {
+  const dark = calculateMichelson(500, 0.125);
+  assert.ok(Math.abs(dark.opticalPathDifferenceNm - 250) < 1e-12);
+  assert.ok(Math.abs(dark.fringeCount - 0.5) < 1e-12);
+  assert.ok(dark.intensityNormalized < 1e-12);
+  const bright = calculateMichelson(500, 0.25);
+  assert.ok(Math.abs(bright.opticalPathDifferenceNm - 500) < 1e-12);
+  assert.ok(Math.abs(bright.fringeCount - 1) < 1e-12);
+  assert.ok(Math.abs(bright.intensityNormalized - 1) < 1e-12);
+  assert.ok(Math.abs(calculateMichelson(500, 0.25, 1.5).fringeCount - 1.5) < 1e-12);
+});
+
+test("Michelson profile is finite, periodic and validates sample dimensions", () => {
+  const profile = simulateMichelsonProfile(532, 0.4, 1.2, 501);
+  assert.equal(profile.displacementUm.length, 501);
+  assert.equal(profile.intensity.length, 501);
+  assert.ok(profile.intensity.every((value) => Number.isFinite(value) && value >= 0 && value <= 1));
+  assert.ok(profile.displacementUm[0] < 0.4 && profile.displacementUm.at(-1) > 0.4);
+  assert.throws(() => simulateMichelsonProfile(532, 0.4, 1, 1), /between 2 and/i);
+  assert.throws(() => calculateMichelson(0, 0.1), /positive/i);
+  assert.throws(() => calculateMichelson(532, -0.1), /non-negative/i);
+});
+
+test("Fabry-Perot Airy model gives unit transmission at resonance and the Airy minimum off resonance", () => {
+  const resonance = calculateFabryPerot(500, 100, 0.5);
+  assert.ok(Math.abs(resonance.transmission - 1) < 1e-12);
+  assert.ok(Math.abs(resonance.finesse - Math.PI * Math.sqrt(0.5) / 0.5) < 1e-12);
+  assert.ok(Math.abs(resonance.freeSpectralRangeNm - 1.25) < 1e-12);
+  assert.ok(Math.abs(resonance.freeSpectralRangeHz - 299_792_458 / 0.0002) < 1e-3);
+  const antiResonance = calculateFabryPerot(500, 100.125, 0.5);
+  assert.ok(Math.abs(antiResonance.transmission - 1 / 9) < 1e-12);
+  assert.throws(() => calculateFabryPerot(500, 100, 1), /reflectivity/i);
+  assert.throws(() => calculateFabryPerot(500, 0, 0.5), /positive/i);
+});
+
+test("Fabry-Perot spectrum resolves finite resonances and has sorted wavelength samples", () => {
+  const spectrum = simulateFabryPerotSpectrum(500, 100, 0.8, 1, 2401);
+  assert.equal(spectrum.wavelengthNm.length, 2401);
+  assert.equal(spectrum.transmission.length, 2401);
+  assert.ok(spectrum.wavelengthNm[0] < 500 && spectrum.wavelengthNm.at(-1) > 500);
+  assert.ok(spectrum.wavelengthNm.every((value, index, array) => index === 0 || value > array[index - 1]));
+  assert.ok(spectrum.transmission.every((value) => Number.isFinite(value) && value >= 0 && value <= 1));
+  assert.ok(Math.max(...spectrum.transmission) > 0.999);
+  assert.ok(Math.min(...spectrum.transmission) < 0.1);
+  assert.throws(() => simulateFabryPerotSpectrum(500, 100, 0.5, 1, 10), /between 101/i);
+});
+
+test("Jones polarization reduces to Malus law without a retarder", () => {
+  const result = calculatePolarization({ inputAngleDeg: 10, waveplate: "none", analyzerAngleDeg: 40 });
+  assert.ok(Math.abs(result.transmission - 0.75) < 1e-12);
+  assert.equal(result.polarizationState, "linear");
+  assert.ok(Math.abs(result.stokes.s1 - Math.cos(20 * Math.PI / 180)) < 1e-12);
+});
+
+test("Jones quarter- and half-wave plates transform polarization as expected", () => {
+  const quarter = calculatePolarization({ inputAngleDeg: 45, waveplate: "quarter", waveplateAngleDeg: 0, analyzerAngleDeg: 0 });
+  assert.equal(quarter.polarizationState, "circular");
+  assert.ok(Math.abs(Math.abs(quarter.stokes.s3) - 1) < 1e-12);
+  assert.ok(Math.abs(quarter.transmission - 0.5) < 1e-12);
+  const half = calculatePolarization({ inputAngleDeg: 30, waveplate: "half", waveplateAngleDeg: 0, analyzerAngleDeg: 0 });
+  assert.equal(half.polarizationState, "linear");
+  assert.ok(Math.abs(half.transmission - 0.75) < 1e-12);
+  assert.throws(() => calculatePolarization({ waveplate: "third" }), /waveplate/i);
+  assert.throws(() => calculatePolarization({ inputAngleDeg: Number.NaN }), /finite/i);
+});
+
+test("interferometry and polarization controls, diagrams and translated labels are present", async () => {
+  const html = await readFile(new URL("index.html", ROOT), "utf8");
+  for (const id of ["interferometry", "michelson-displacement", "michelson-index", "michelson-canvas", "fp-length", "fp-reflectivity", "fabry-perot-canvas", "pol-input-angle", "pol-waveplate", "pol-axis-angle", "pol-analyzer-angle", "polarization-canvas"]) {
+    assert.ok(html.includes(`id="${id}"`), `HTML is missing ${id}`);
+  }
+  for (const key of ["navInterferometry", "michelsonTitle", "fpSpectrumTitle", "polarizationTitle", "canvasPolarization"]) {
+    for (const language of ["es", "fr", "en"]) assert.ok(TRANSLATIONS[language][key], `${language} is missing ${key}`);
+  }
+  const app = await readFile(new URL("assets/js/app.js", ROOT), "utf8");
+  assert.match(app, /calculateMichelson/);
+  assert.match(app, /calculateFabryPerot/);
+  assert.match(app, /calculatePolarization/);
+  assert.match(app, /drawInterferometry/);
+});
+
 test("new 2D and Rayleigh modules expose working controls, accessible canvases and SVG favicon", async () => {
   const html = await readFile(new URL("index.html", ROOT), "utf8");
   for (const id of ["fourier-2d", "aperture-shape", "spatial-filter", "filter-cutoff", "aperture-2d-canvas", "spectrum-2d-canvas", "reconstruction-2d-canvas", "rayleigh", "aperture-diameter", "source-separation", "airy-canvas", "rayleigh-profile-canvas"]) {
@@ -259,7 +341,7 @@ test("readability pass increases compact labels and scientific plot text", async
 test("package metadata and Pages workflow use the zero-dependency deployment contract", async () => {
   const packageData = JSON.parse(await readFile(new URL("package.json", ROOT), "utf8"));
   assert.equal(packageData.license, "AGPL-3.0-or-later");
-  assert.equal(packageData.version, "0.3.0");
+  assert.equal(packageData.version, "0.4.0");
   assert.equal(packageData.author.email, "amurlaniakea@gmail.com");
   assert.equal(Object.hasOwn(packageData, "dependencies"), false);
   const workflow = await readFile(new URL(".github/workflows/pages.yml", ROOT), "utf8");
@@ -270,7 +352,17 @@ test("package metadata and Pages workflow use the zero-dependency deployment con
 
 test("README documents the three languages, license, author and no software DOI", async () => {
   const readme = await readFile(new URL("README.md", ROOT), "utf8");
-  for (const term of ["## Español", "## Français", "## English", "Pedro Sordo Martínez", "AGPL-3.0-or-later", "Software DOI:** not assigned", "Aperturas 2D", "Disque d’Airy", "2D apertures"]) {
+  for (const term of ["## Español", "## Français", "## English", "Pedro Sordo Martínez", "AGPL-3.0-or-later", "Software DOI:** not assigned", "Aperturas 2D", "Disque d’Airy", "2D apertures", "Michelson", "Fabry–Pérot", "Jones"]) {
     assert.ok(readme.includes(term), `README is missing: ${term}`);
+  }
+});
+
+
+test("v0.4.0 citation metadata and scientific references cover the new modules", async () => {
+  const citation = await readFile(new URL("CITATION.cff", ROOT), "utf8");
+  const references = await readFile(new URL("docs/scientific-references.md", ROOT), "utf8");
+  assert.match(citation, /version: "0\.4\.0"/);
+  for (const required of ["10.1088/0143-0807/27/6/001", "10.1088/0143-0807/27/5/010", "10.1119/1.18572", "10.1002/9783527699230.ch6", "Michelson", "Fabry–Pérot", "Jones polarization"]) {
+    assert.ok(references.includes(required), `Scientific references are missing ${required}`);
   }
 });
