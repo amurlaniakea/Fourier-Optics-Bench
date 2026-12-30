@@ -507,7 +507,11 @@ test("README uses GitHub-compatible math blocks and explains the formula renderi
   assert.ok(mathBlocks.length >= 15, "Expected display math blocks across ES, FR and EN");
   assert.equal((readme.match(/^```math$/gm) ?? []).length, mathBlocks.length, "Every math fence must be closed");
   assert.doesNotMatch(readme, /^\\\\?\[|^\\\\?\(/m, "Use GitHub math fences rather than bracket delimiters");
-  for (const required of ["## Español", "## Français", "## English", "MathJax", "hologramme", "Gaussian beams", "\\Delta\\lambda", "M^2"]) {
+  assert.doesNotMatch(readme, /\\operatorname\b/, "Avoid operatorname macros rejected by the README renderer");
+  assert.doesNotMatch(readme, /&#x20;|&nbsp;/i, "Do not encode layout spaces as HTML entities in prose");
+  assert.equal((readme.match(/I\(\\theta\)=\\left\(\\frac\{\\sin\\alpha\}\{\\alpha\}\\right\)\^2/g) ?? []).length, 3,
+    "Use the explicit sin(alpha)/alpha quotient in all three language sections");
+  for (const required of ["## Español", "## Français", "## English", "MathJax", "hologramme", "Gaussian beams", "\\Delta\\lambda", "M^2", "por continuidad como 1", "par continuité", "by continuity as 1"]) {
     assert.ok(readme.includes(required), `README is missing ${required}`);
   }
 });

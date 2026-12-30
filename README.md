@@ -51,13 +51,15 @@ node --test tests/*.test.js
 
 ### Ecuaciones principales
 
-Para $N$ rendijas idénticas de anchura $a$, periodo $d$ y longitud de onda $\lambda$, la intensidad normalizada de Fraunhofer es:
+Para un conjunto de N rendijas idénticas, de anchura a, periodo d y longitud de onda λ, la intensidad normalizada de Fraunhofer es:
 
 ```math
-I(\theta)=\operatorname{sinc}^2(\alpha)\left[\frac{\sin(N\beta)}{N\sin(\beta)}\right]^2,
+I(\theta)=\left(\frac{\sin\alpha}{\alpha}\right)^2\left[\frac{\sin(N\beta)}{N\sin\beta}\right]^2,
 \qquad \alpha=\frac{\pi a\sin\theta}{\lambda},\quad
 \beta=\frac{\pi d\sin\theta}{\lambda}.
 ```
+
+En el eje, el cociente $\sin\alpha/\alpha$ se toma por continuidad como 1; el factor de la red también vale 1 para $\beta=0$.
 
 El propagador paraxial de Fresnel en frecuencia espacial es:
 
@@ -152,13 +154,15 @@ Ouvrez `http://localhost:8000`. Les tests nécessitent Node.js 22 ou version ult
 
 ### Équations principales
 
-Pour $N$ fentes identiques de largeur $a$, de période $d$ et de longueur d’onde $\lambda$, l’intensité de Fraunhofer normalisée est :
+Pour un réseau de N fentes identiques, de largeur a, de période d et de longueur d’onde λ, l’intensité de Fraunhofer normalisée est :
 
 ```math
-I(\theta)=\operatorname{sinc}^2(\alpha)\left[\frac{\sin(N\beta)}{N\sin(\beta)}\right]^2,
+I(\theta)=\left(\frac{\sin\alpha}{\alpha}\right)^2\left[\frac{\sin(N\beta)}{N\sin\beta}\right]^2,
 \qquad \alpha=\frac{\pi a\sin\theta}{\lambda},\quad
 \beta=\frac{\pi d\sin\theta}{\lambda}.
 ```
+
+Sur l’axe, le quotient $\sin\alpha/\alpha$ vaut 1 par continuité ; le facteur du réseau vaut également 1 pour $\beta=0$.
 
 Le propagateur paraxial de Fresnel est :
 
@@ -253,13 +257,15 @@ Open `http://localhost:8000`. Tests require Node.js 22 or later.
 
 ### Main equations
 
-For $N$ identical slits of width $a$, period $d$, and wavelength $\lambda$, the normalized Fraunhofer intensity is:
+For an array of N identical slits, each of width a, with period d and wavelength λ, the normalized Fraunhofer intensity is:
 
 ```math
-I(\theta)=\operatorname{sinc}^2(\alpha)\left[\frac{\sin(N\beta)}{N\sin(\beta)}\right]^2,
+I(\theta)=\left(\frac{\sin\alpha}{\alpha}\right)^2\left[\frac{\sin(N\beta)}{N\sin\beta}\right]^2,
 \qquad \alpha=\frac{\pi a\sin\theta}{\lambda},\quad
 \beta=\frac{\pi d\sin\theta}{\lambda}.
 ```
+
+On axis, the quotient $\sin\alpha/\alpha$ is defined by continuity as 1; the grating-array factor is also 1 at $\beta=0$.
 
 The paraxial Fresnel transfer function is:
 
