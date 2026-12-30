@@ -290,3 +290,41 @@ body { font-size: 16px; line-height: 1.65; }
   .experiment-card h3 { font-size: 17px; }
   .metrics-panel { padding: 16px; }
 }
+
+/* Fourier-Optics-Bench 0.3.0: 2D Fourier filtering and Rayleigh modules. */
+.fourier2d-layout { display: grid; grid-template-columns: minmax(245px, .34fr) minmax(0, .66fr); gap: 14px; align-items: start; }
+.advanced-controls { padding: 20px; }
+.advanced-controls .mode-select { width: 100%; margin-top: 8px; }
+.inline-science-note { margin: 14px 0 0; padding: 12px 13px; border-left: 3px solid var(--violet); border-radius: 0 8px 8px 0; background: color-mix(in srgb, var(--violet) 9%, var(--panel)); color: var(--text); font-size: 13px; line-height: 1.65; }
+.fourier2d-results { padding: 17px; min-width: 0; }
+.map-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 13px; }
+.map-card { min-width: 0; padding: 11px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel-raised); }
+.map-card-wide { grid-column: 1 / -1; }
+.map-canvas { display: block; width: 100%; aspect-ratio: 1 / 1; height: auto; margin: 8px auto 0; border: 1px solid rgba(151,177,200,.15); border-radius: 8px; background: #07101b; image-rendering: auto; }
+.map-card-wide .map-canvas { max-width: 420px; }
+.fourf-panel { margin-top: 14px; padding: 20px; }
+.fourf-diagram { display: block; width: 100%; height: auto; margin: 8px 0; border: 1px solid var(--line); border-radius: 10px; background: var(--panel-raised); }
+.rayleigh-layout { display: grid; grid-template-columns: minmax(245px, .34fr) minmax(0, .66fr); gap: 14px; align-items: start; }
+.rayleigh-controls { padding: 20px; }
+.rayleigh-controls .control-group + .control-group { margin-top: 22px; }
+.rayleigh-metric { display: flex; flex-direction: column; gap: 6px; margin-top: 20px; padding: 14px; border: 1px solid var(--line); border-top: 3px solid var(--amber); border-radius: 9px; background: var(--panel-raised); }
+.rayleigh-metric span { color: var(--muted); font-size: 13px; }
+.rayleigh-metric strong { color: var(--amber); font-size: 27px; font-variant-numeric: tabular-nums; }
+.rayleigh-metric small { color: var(--subtle); font-size: 12px; }
+.resolution-status { padding: 10px 12px; border-radius: 8px; font-size: 13px; font-weight: 750; line-height: 1.5; }
+.resolution-status.is-resolved { color: #5eead4; background: rgba(45,212,191,.1); border: 1px solid rgba(45,212,191,.25); }
+.resolution-status.is-unresolved { color: var(--amber); background: rgba(242,191,112,.1); border: 1px solid rgba(242,191,112,.25); }
+.rayleigh-results { display: grid; grid-template-columns: minmax(190px, .8fr) minmax(0, 1.2fr); gap: 16px; padding: 17px; min-width: 0; }
+.rayleigh-map-wrap, .rayleigh-profile-wrap { min-width: 0; }
+.airy-canvas { display: block; width: min(100%, 290px); aspect-ratio: 1 / 1; height: auto; margin: 8px auto; border: 1px solid var(--line); border-radius: 9px; background: #07101b; }
+.rayleigh-profile-canvas { display: block; width: 100%; height: 245px; margin-top: 8px; }
+.reference-footnote { margin: 12px 2px 0; color: var(--subtle); font-size: 12px; line-height: 1.65; }
+@media (max-width: 1050px) {
+  .fourier2d-layout, .rayleigh-layout { grid-template-columns: 1fr; }
+}
+@media (max-width: 760px) {
+  .map-grid, .rayleigh-results { grid-template-columns: 1fr; }
+  .map-card-wide { grid-column: auto; }
+  .fourf-panel, .advanced-controls, .rayleigh-controls { padding: 16px; }
+  .rayleigh-profile-canvas { height: 220px; }
+}

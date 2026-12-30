@@ -26,6 +26,9 @@ Fourier-Optics-Bench es un banco óptico virtual para docencia. Permite cambiar 
 - **Propagación de Fresnel:** evolución paraxial del campo a distancia finita mediante una función de transferencia en frecuencia espacial.
 - **Laboratorio guiado:** cuatro prácticas cargables sobre anchura de rendija, interferencia de Young, redes de difracción y transición de Fresnel a Fraunhofer.
 - **Magnitudes en directo:** separación aproximada de franjas, posición angular del primer mínimo y número de Fresnel, recalculados al cambiar los controles.
+- **Aperturas 2D:** máscaras circulares, cuadradas, rectangulares y hexagonales, con espectros de Fraunhofer calculados mediante FFT 2D y pistas de observación para cada geometría.
+- **Filtrado espacial 4f:** filtros pasa-bajos, pasa-altos y paso de banda aplicados al campo complejo en el plano de Fourier; se muestra la reconstrucción.
+- **Disco de Airy y Rayleigh:** patrón de una abertura circular, perfil de dos fuentes puntuales y límite angular `θᵣ ≈ 1,22 λ / D`.
 
 ### Uso local
 
@@ -51,6 +54,14 @@ La sección de laboratorio guiado ofrece cuatro puntos de partida: difracción p
 
 El panel de magnitudes calcula `Δx ≈ λL/d` para dos o más rendijas (aproximación de pequeño ángulo en campo lejano), `θ₁ ≈ λ/a` para el primer mínimo de una rendija (también en pequeño ángulo) y el número de Fresnel `Nᶠ = (a/2)²/(λL)`. En esta implementación `a` es la anchura completa de la rendija y `a/2` su semianchura. Los umbrales visuales de `Nᶠ` son orientativos, no fronteras universales entre regímenes.
 
+### Óptica 2D, sistema 4f y resolución
+
+El módulo bidimensional calcula la transformada discreta de Fourier de máscaras binarias 2D (256 × 256 muestras por defecto). El mapa del espectro se centra y representa con escala logarítmica para hacer visibles los órdenes débiles. Los filtros ideales se aplican a la **amplitud compleja** en el plano de Fourier antes de la transformada inversa: pasa-bajos conserva frecuencias radiales menores que el corte, pasa-altos las mayores y paso de banda conserva una corona entre `0,45 f_c` y `f_c`. La imagen reconstruida muestra `|U|²`, normalizada a su máximo.
+
+Para una abertura circular de diámetro `D`, el patrón de Airy ideal es `I(r)/I(0) = [2 J₁(v)/v]²`, con `v = π D r/(λ f)`. El primer cero de `J₁` está en `v ≈ 3,8317`, por lo que el radio angular del primer mínimo es `θᵣ ≈ 1,22 λ/D`. El comparador de dos fuentes suma dos perfiles de intensidad de Airy desplazados; etiqueta el umbral según el criterio de Rayleigh. Comparte la longitud de onda seleccionada en el banco principal.
+
+El diagrama 4f es conceptual: la primera lente realiza la transformada en su plano focal posterior, el filtro modifica el espectro y la segunda lente reconstruye la imagen. La simulación discreta omite factores de fase global, escalas físicas de los planos focales y aberraciones de lente.
+
 ### Modelo físico y límites
 
 Para N rendijas idénticas de anchura `a`, periodo `d` y longitud de onda `λ`, el modelo de Fraunhofer normalizado es:
@@ -63,7 +74,7 @@ I(\theta)=\operatorname{sinc}^2(\alpha)\left[\frac{\sin(N\beta)}{N\sin(\beta)}\r
 
 La implementación numérica obtiene el campo lejano mediante una FFT radix-2 de la apertura muestreada. El modo Fresnel aplica el propagador paraxial `H(fₓ) = exp(−i π λ z fₓ²)` en el dominio de frecuencias espaciales.
 
-Es un modelo **escalar, monocromático, coherente e idealizado**. No representa polarización, aberraciones, reflectividad, espectro finito, efectos vectoriales ni geometrías 2D. La aproximación de Fresnel es paraxial; el resultado depende del tamaño del dominio y del muestreo. No debe interpretarse como sustituto de un diseño óptico validado ni de una medición experimental.
+Es un modelo **escalar, monocromático, coherente e idealizado**. La extensión 2D utiliza máscaras binarias muestreadas y una FFT 2D finita; no representa polarización, aberraciones, reflectividad, espectro finito, efectos vectoriales, ruido del detector ni propagación vectorial. Los filtros son máscaras de amplitud ideales y el número de muestras limita la resolución espacial y espectral. La propagación de Fresnel del banco principal sigue siendo 1D y paraxial; el resultado depende del tamaño del dominio y del muestreo. No debe interpretarse como sustituto de un diseño óptico validado ni de una medición experimental.
 
 ### Idiomas y accesibilidad
 
@@ -99,6 +110,9 @@ Fourier-Optics-Bench est un banc optique virtuel destiné à l’enseignement. I
 - **Propagation de Fresnel :** évolution paraxiale du champ à distance finie par une fonction de transfert en fréquence spatiale.
 - **Laboratoire guidé :** quatre expériences chargeables sur la largeur de fente, l’interférence de Young, les réseaux et la transition Fresnel–Fraunhofer.
 - **Grandeurs en direct :** interfrange approximatif, premier minimum angulaire et nombre de Fresnel, recalculés à chaque réglage.
+- **Ouvertures 2D :** masques circulaires, carrés, rectangulaires et hexagonaux, avec spectres de Fraunhofer calculés par FFT 2D et des observations propres à chaque géométrie.
+- **Filtrage spatial 4f :** filtres passe-bas, passe-haut et passe-bande appliqués au champ complexe dans le plan de Fourier, avec reconstruction.
+- **Disque d’Airy et Rayleigh :** figure d’une ouverture circulaire, profil de deux sources ponctuelles et limite angulaire `θᵣ ≈ 1,22 λ / D`.
 
 ### Utilisation locale
 
@@ -124,6 +138,14 @@ Le laboratoire guidé propose quatre points de départ : diffraction par une fen
 
 Le panneau calcule `Δx ≈ λL/d` pour deux fentes ou plus (approximation des petits angles en champ lointain), `θ₁ ≈ λ/a` pour le premier minimum d’une fente (également aux petits angles) et le nombre de Fresnel `Nᶠ = (a/2)²/(λL)`. Ici, `a` désigne la largeur totale de la fente et `a/2` sa demi-largeur. Les seuils visuels de `Nᶠ` sont indicatifs et ne constituent pas des frontières universelles entre régimes.
 
+### Optique 2D, système 4f et résolution
+
+Le module bidimensionnel calcule la transformée de Fourier discrète de masques binaires 2D (256 × 256 échantillons par défaut). Le spectre est centré et affiché en échelle logarithmique pour rendre visibles les ordres faibles. Les filtres idéaux sont appliqués à l’**amplitude complexe** dans le plan de Fourier avant la transformée inverse : le passe-bas conserve les fréquences radiales inférieures à la coupure, le passe-haut les fréquences supérieures et le passe-bande conserve une couronne entre `0,45 f_c` et `f_c`. L’image reconstruite affiche `|U|²`, normalisé à son maximum.
+
+Pour une ouverture circulaire de diamètre `D`, la figure d’Airy idéale est `I(r)/I(0) = [2 J₁(v)/v]²`, avec `v = π D r/(λ f)`. Le premier zéro de `J₁` est à `v ≈ 3,8317`, d’où le premier minimum angulaire `θᵣ ≈ 1,22 λ/D`. Le comparateur de deux sources additionne deux profils d’intensité d’Airy décalés et indique le seuil selon le critère de Rayleigh. Il partage la longueur d’onde choisie dans le banc principal.
+
+Le schéma 4f est conceptuel : la première lentille réalise la transformée dans son plan focal image, le filtre modifie le spectre et la seconde lentille reconstruit l’image. La simulation discrète omet les facteurs de phase globale, les échelles physiques des plans focaux et les aberrations des lentilles.
+
 ### Modèle physique et limites
 
 Pour N fentes identiques de largeur `a`, de période `d` et de longueur d’onde `λ`, le modèle de Fraunhofer normalisé est :
@@ -136,7 +158,7 @@ I(\theta)=\operatorname{sinc}^2(\alpha)\left[\frac{\sin(N\beta)}{N\sin(\beta)}\r
 
 L’implémentation numérique calcule le champ lointain avec une FFT radix-2 de l’ouverture échantillonnée. Le mode Fresnel applique le propagateur paraxial `H(fₓ) = exp(−i π λ z fₓ²)` dans le domaine des fréquences spatiales.
 
-Il s’agit d’un modèle **scalaire, monochromatique, cohérent et idéalisé**. La polarisation, les aberrations, la réflectivité, la largeur spectrale, les effets vectoriels et les géométries 2D ne sont pas représentés. L’approximation de Fresnel est paraxiale ; le résultat dépend de la taille du domaine et de l’échantillonnage. Cette simulation ne remplace ni une conception optique validée ni une mesure expérimentale.
+Il s’agit d’un modèle **scalaire, monochromatique, cohérent et idéalisé**. L’extension 2D utilise des masques binaires échantillonnés et une FFT 2D finie ; la polarisation, les aberrations, la réflectivité, la largeur spectrale, les effets vectoriels, le bruit du détecteur et la propagation vectorielle ne sont pas représentés. Les filtres sont des masques d’amplitude idéaux et le nombre d’échantillons limite la résolution spatiale et spectrale. L’approximation de Fresnel est paraxiale ; le résultat dépend de la taille du domaine et de l’échantillonnage. Cette simulation ne remplace ni une conception optique validée ni une mesure expérimentale.
 
 ### Langues et accessibilité
 
@@ -172,6 +194,9 @@ Fourier-Optics-Bench is a virtual optical bench for teaching. It lets learners c
 - **Fresnel propagation:** paraxial evolution of the field at finite distance using a spatial-frequency transfer function.
 - **Guided laboratory:** four loadable investigations covering slit width, Young’s interference, diffraction gratings, and the Fresnel-to-Fraunhofer transition.
 - **Live quantities:** approximate fringe spacing, first-minimum angle, and Fresnel number, recalculated whenever a control changes.
+- **2D apertures:** circular, square, rectangular, and hexagonal binary masks with Fraunhofer spectra computed by a 2D FFT, plus shape-specific observation prompts.
+- **4f spatial filtering:** low-pass, high-pass, and band-pass masks applied to the complex field in the Fourier plane, followed by reconstruction.
+- **Airy disk and Rayleigh criterion:** circular-aperture pattern, two-point-source profile, and angular limit `θᵣ ≈ 1.22 λ / D`.
 
 ### Run locally
 
@@ -197,6 +222,14 @@ The guided laboratory provides four starting points: single-slit diffraction, Yo
 
 The live dashboard calculates `Δx ≈ λL/d` for two or more slits (small-angle far-field approximation), `θ₁ ≈ λ/a` for the first single-slit minimum (also using the small-angle approximation), and the Fresnel number `Nᶠ = (a/2)²/(λL)`. Here, `a` is the full slit width and `a/2` is its half-width. The displayed `Nᶠ` thresholds are teaching guides, not universal boundaries between propagation regimes.
 
+### 2D optics, 4f system, and resolution
+
+The 2D module computes the discrete Fourier transform of binary two-dimensional masks (256 × 256 samples by default). The spectrum is centered and shown on a logarithmic scale so weaker orders remain visible. Ideal filters are applied to the **complex amplitude** in the Fourier plane before the inverse transform: low-pass retains radial frequencies below the cutoff, high-pass retains frequencies above it, and band-pass retains an annulus between `0.45 f_c` and `f_c`. The reconstructed image displays `|U|²`, normalized to its maximum.
+
+For a circular aperture of diameter `D`, the ideal Airy pattern is `I(r)/I(0) = [2 J₁(v)/v]²`, with `v = π D r/(λ f)`. The first zero of `J₁` occurs at `v ≈ 3.8317`, giving the first-minimum angle `θᵣ ≈ 1.22 λ/D`. The two-source comparator adds two laterally shifted Airy intensity profiles and reports the threshold according to Rayleigh’s criterion. It shares the wavelength selected in the main bench.
+
+The 4f diagram is conceptual: the first lens forms the transform in its back focal plane, the filter modifies the spectrum, and the second lens reconstructs the image. The discrete simulation omits global phase factors, physical focal-plane coordinate scaling, and lens aberrations.
+
 ### Physical model and limitations
 
 For N identical slits of width `a`, period `d`, and wavelength `λ`, the normalized Fraunhofer model is:
@@ -209,7 +242,7 @@ I(\theta)=\operatorname{sinc}^2(\alpha)\left[\frac{\sin(N\beta)}{N\sin(\beta)}\r
 
 The numerical implementation obtains the far field with a radix-2 FFT of the sampled aperture. Fresnel mode applies the paraxial propagator `H(fₓ) = exp(−i π λ z fₓ²)` in the spatial-frequency domain.
 
-This is an **idealized scalar, monochromatic, coherent model**. It does not represent polarization, aberrations, reflectivity, finite bandwidth, vector effects, or 2D geometries. The Fresnel approximation is paraxial; results depend on the simulation window and sampling. It is not a substitute for validated optical design or experimental measurement.
+This is an **idealized scalar, monochromatic, coherent model**. The 2D extension uses sampled binary masks and a finite 2D FFT; it does not represent polarization, aberrations, reflectivity, finite bandwidth, vector effects, detector noise, or vector propagation. The filters are ideal amplitude masks, and the finite sample count limits spatial and spectral resolution. The Fresnel approximation is paraxial; results depend on the simulation window and sampling. It is not a substitute for validated optical design or experimental measurement.
 
 ### Languages and accessibility
 

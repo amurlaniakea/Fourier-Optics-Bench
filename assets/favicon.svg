@@ -1,0 +1,11 @@
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later
+     Copyright (C) 2026 Pedro Sordo Martínez <amurlaniakea@gmail.com>
+-->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#52ddcc"/><stop offset="1" stop-color="#75bfff"/></linearGradient>
+  </defs>
+  <rect x="3" y="3" width="58" height="58" rx="15" fill="#07111e" stroke="#24465b" stroke-width="2"/>
+  <path d="M10 32h7m30 0h7M17 20c9 0 9 24 18 24s9-24 18-24M17 44c9 0 9-24 18-24s9 24 18 24" fill="none" stroke="url(#g)" stroke-width="3.5" stroke-linecap="round"/>
+  <circle cx="32" cy="32" r="4" fill="#f2bf70"/>
+</svg>

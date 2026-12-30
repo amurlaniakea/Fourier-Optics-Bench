@@ -11,6 +11,8 @@
   <meta name="license" content="AGPL-3.0-or-later">
   <meta name="theme-color" content="#07111e">
   <title>Fourier Optics Bench — Laboratorio virtual de difracción</title>
+  <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg">
+  <link rel="icon" type="image/x-icon" href="./favicon.ico">
   <link rel="stylesheet" href="./assets/css/styles.css">
   <script type="module" src="./assets/js/app.js"></script>
 </head>
@@ -23,6 +25,7 @@
     <nav class="topnav" aria-label="Main navigation" data-i18n-aria="navLabel">
       <a href="#fundamentos" data-i18n="navTheory">Fundamentos</a>
       <a href="#experiments" data-i18n="navExperiments">Experimentos</a>
+      <a href="#fourier-2d" data-i18n="navFourier2D">Óptica 2D</a>
       <a href="https://github.com/amurlaniakea/Fourier-Optics-Bench" target="_blank" rel="noopener noreferrer" data-i18n="navRepository">Código fuente</a>
     </nav>
     <div class="top-actions">
@@ -150,6 +153,72 @@
         <article class="experiment-card experiment-amber"><div class="experiment-top"><span class="experiment-icon">▥</span><span class="experiment-tag" data-i18n="experimentThreeTag">REDES</span></div><h3 data-i18n="experimentThreeTitle">Más rendijas, máximos más finos</h3><p data-i18n="experimentThreeText">Aumenta el número de rendijas manteniendo el periodo. Compara la anchura de los máximos principales y la estructura entre ellos.</p><div class="experiment-question" data-i18n="experimentThreeQuestion">Predice: al aumentar N, los máximos principales se…</div><button type="button" class="experiment-button" data-lesson="grating" data-i18n="loadExperiment">Cargar experiencia</button></article>
         <article class="experiment-card experiment-blue"><div class="experiment-top"><span class="experiment-icon">⤢</span><span class="experiment-tag" data-i18n="experimentFourTag">PROPAGACIÓN</span></div><h3 data-i18n="experimentFourTitle">Del campo próximo al lejano</h3><p data-i18n="experimentFourText">Acorta la distancia de propagación y compara el régimen de Fresnel con el de Fraunhofer. Consulta el número de Fresnel como indicador.</p><div class="experiment-question" data-i18n="experimentFourQuestion">Investiga: ¿qué ocurre con Nᶠ al reducir la distancia?</div><button type="button" class="experiment-button" data-lesson="fresnel" data-i18n="loadExperiment">Cargar experiencia</button></article>
       </div>
+    </section>
+
+    <section id="fourier-2d" class="learning-section advanced-lab">
+      <div class="section-heading"><div><p class="section-kicker" data-i18n="sectionFourier2D">08 / FOURIER 2D</p><h2 data-i18n="fourier2DTitle">Óptica de Fourier bidimensional</h2><p class="section-intro" data-i18n="fourier2DIntro">Cambia la forma de la apertura y observa su espectro de Fraunhofer. Después coloca un filtro en el plano de Fourier y reconstruye el campo.</p></div><span class="section-number">2D · FFT</span></div>
+      <div class="fourier2d-layout">
+        <section class="panel advanced-controls">
+          <div class="panel-heading"><div><p class="panel-index" data-i18n="panelApertureFilter">10 — APERTURA / FILTRO</p><h3 data-i18n="parameters">Parámetros experimentales</h3></div><span class="panel-glyph">⌗</span></div>
+          <div class="control-group">
+            <div class="control-label"><label for="aperture-shape" data-i18n="apertureShape">Geometría de apertura</label></div>
+            <select id="aperture-shape" class="mode-select"><option value="circle" data-i18n="shapeCircle">Circular</option><option value="square" data-i18n="shapeSquare">Cuadrada</option><option value="rectangle" data-i18n="shapeRectangle">Rectangular</option><option value="hexagon" data-i18n="shapeHexagon">Hexagonal</option></select>
+            <p id="aperture-shape-note" class="inline-science-note" aria-live="polite" data-i18n="shapeCircleNote">Circular: su espectro es radialmente simétrico y presenta un patrón de tipo Airy.</p>
+          </div>
+          <div class="control-group">
+            <div class="control-label"><label for="spatial-filter" data-i18n="spatialFilter">Filtro espacial · plano de Fourier</label></div>
+            <select id="spatial-filter" class="mode-select"><option value="none" data-i18n="filterNone">Sin filtro</option><option value="lowpass" data-i18n="filterLowpass">Pasa-bajos</option><option value="highpass" data-i18n="filterHighpass">Pasa-altos</option><option value="bandpass" data-i18n="filterBandpass">Paso de banda</option></select>
+          </div>
+          <div class="control-group">
+            <div class="control-label"><label for="filter-cutoff" data-i18n="filterCutoff">Frecuencia de corte</label><output id="filter-cutoff-value" for="filter-cutoff">0.24 · Nyquist</output></div>
+            <input id="filter-cutoff" type="range" min="0.05" max="0.8" step="0.01" value="0.24">
+            <div class="range-hints"><span>0.05</span><span>0.80</span></div>
+          </div>
+          <p id="filter-note" class="inline-science-note" aria-live="polite" data-i18n="filterNoneNote">Sin máscara: la segunda lente reconstruye el campo de entrada (salvo inversión y factores de escala).</p>
+          <p class="model-note" data-i18n="fourier2DModelNote">Modelo escalar, coherente y monocromático. La FFT 2D representa las dos lentes ideales de un sistema 4f.</p>
+        </section>
+        <div class="panel fourier2d-results">
+          <div class="map-grid">
+            <div class="map-card"><div class="screen-label"><span data-i18n="aperture2DLabel">APERTURA 2D</span><span>t(x,y)</span></div><canvas id="aperture-2d-canvas" class="map-canvas" role="img" aria-label="Two-dimensional aperture mask" data-i18n-aria="canvasAperture2D"></canvas></div>
+            <div class="map-card"><div class="screen-label"><span data-i18n="spectrum2DLabel">ESPECTRO 2D · LOG</span><span>|F|²</span></div><canvas id="spectrum-2d-canvas" class="map-canvas" role="img" aria-label="Centered two-dimensional Fourier intensity" data-i18n-aria="canvasSpectrum2D"></canvas></div>
+            <div class="map-card map-card-wide"><div class="screen-label"><span data-i18n="reconstruction2DLabel">IMAGEN RECONSTRUIDA</span><span>I(x,y)</span></div><canvas id="reconstruction-2d-canvas" class="map-canvas reconstruction-canvas" role="img" aria-label="Spatially filtered output intensity" data-i18n-aria="canvasReconstruction2D"></canvas></div>
+          </div>
+        </div>
+      </div>
+      <section class="panel fourf-panel">
+        <div class="panel-heading"><div><p class="panel-index" data-i18n="panelOpticalProcessing">11 — PROCESAMIENTO ÓPTICO</p><h3 data-i18n="fourfTitle">Cómo funciona un sistema 4f</h3></div><span class="mini-number">ℱ → H → ℱ⁻¹</span></div>
+        <svg class="fourf-diagram" viewBox="0 0 900 190" role="img" aria-label="Four-f optical system diagram" data-i18n-aria="fourfDiagramAria">
+          <defs><linearGradient id="fourfBeam" x1="0" x2="1"><stop offset="0" stop-color="#52ddcc" stop-opacity=".14"/><stop offset=".5" stop-color="#75bfff" stop-opacity=".45"/><stop offset="1" stop-color="#b7a0f4" stop-opacity=".14"/></linearGradient></defs>
+          <path d="M45 95 H850" stroke="var(--grid)" stroke-width="2" stroke-dasharray="6 7"/>
+          <path d="M76 45 L245 28 L450 95 L655 28 L824 45 L824 145 L655 162 L450 95 L245 162 L76 145 Z" fill="url(#fourfBeam)" stroke="none"/>
+          <path d="M76 45 V145 M824 45 V145" stroke="#52ddcc" stroke-width="4" stroke-linecap="round"/>
+          <path d="M245 24 C205 55 205 135 245 166 C285 135 285 55 245 24 Z M655 24 C615 55 615 135 655 166 C695 135 695 55 655 24 Z" fill="rgba(117,191,255,.13)" stroke="#75bfff" stroke-width="3"/>
+          <path d="M450 28 V162" stroke="#f2bf70" stroke-width="4" stroke-dasharray="5 5"/>
+          <circle cx="450" cy="95" r="8" fill="#f2bf70"/><circle cx="450" cy="95" r="22" fill="none" stroke="#f2bf70" stroke-opacity=".45"/>
+          <path d="M76 95 H245 M245 95 H450 M450 95 H655 M655 95 H824" stroke="#52ddcc" stroke-width="2"/>
+          <g fill="var(--text)" font-size="14" text-anchor="middle" font-family="system-ui, sans-serif"><text x="76" y="180" data-i18n="fourfInput">Objeto</text><text x="245" y="180" data-i18n="fourfLensOne">Lente L1</text><text x="450" y="180" data-i18n="fourfPlane">Plano de Fourier</text><text x="655" y="180" data-i18n="fourfLensTwo">Lente L2</text><text x="824" y="180" data-i18n="fourfOutput">Imagen</text></g>
+          <g fill="#f2bf70" font-size="11" text-anchor="middle"><text x="450" y="16">H(fₓ, fᵧ)</text></g>
+        </svg>
+        <p class="model-note" data-i18n="fourier2DModelNote">Modelo escalar, coherente y monocromático. La FFT 2D representa las dos lentes ideales de un sistema 4f.</p>
+      </section>
+    </section>
+
+    <section class="learning-section rayleigh-section" id="rayleigh">
+      <div class="section-heading"><div><p class="section-kicker" data-i18n="sectionRayleigh">09 / RESOLUCIÓN</p><h2 data-i18n="rayleighTitle">Disco de Airy y criterio de Rayleigh</h2><p class="section-intro" data-i18n="rayleighIntro">Una abertura circular produce un máximo central rodeado de anillos. Ajusta el diámetro del objetivo y la separación angular de dos fuentes puntuales.</p></div><span class="section-number">AIRY · PSF</span></div>
+      <div class="rayleigh-layout">
+        <section class="panel rayleigh-controls">
+          <div class="control-group"><div class="control-label"><label for="aperture-diameter" data-i18n="apertureDiameter">Diámetro de la abertura</label><output id="aperture-diameter-value" for="aperture-diameter">25 mm</output></div><input id="aperture-diameter" type="range" min="5" max="100" step="1" value="25"><div class="range-hints"><span>5 mm</span><span>100 mm</span></div></div>
+          <div class="control-group"><div class="control-label"><label for="source-separation" data-i18n="sourceSeparation">Separación angular entre fuentes</label><output id="source-separation-value" for="source-separation">5.4″</output></div><input id="source-separation" type="range" min="0.1" max="20" step="0.1" value="5.4"><div class="range-hints"><span>0.1″</span><span>20″</span></div></div>
+          <div class="rayleigh-metric"><span data-i18n="rayleighLimit">Límite angular de Rayleigh</span><strong id="rayleigh-limit-value">5.36″</strong><small id="rayleigh-ratio-value">1.01 × límite</small></div>
+          <p id="rayleigh-status" class="resolution-status" role="status">Resolubles según el criterio de Rayleigh</p>
+          <p class="model-note" data-i18n="rayleighExplanation">En el límite de Rayleigh, el máximo de una imagen coincide con el primer mínimo de la otra.</p>
+        </section>
+        <div class="panel rayleigh-results">
+          <div class="rayleigh-map-wrap"><div class="screen-label"><span data-i18n="airyPatternTitle">PATRÓN DE AIRY · APERTURA CIRCULAR</span><span>J₁</span></div><canvas id="airy-canvas" class="airy-canvas" role="img" aria-label="Two-dimensional Airy diffraction pattern" data-i18n-aria="canvasAiry"></canvas><p class="mini-caption" data-i18n="airyEquation">I(r) / I(0) = [2 J₁(v) / v]²</p></div>
+          <div class="rayleigh-profile-wrap"><div class="screen-label"><span data-i18n="rayleighProfileTitle">PERFIL DE DOS FUENTES</span><span>PSF × 2</span></div><canvas id="rayleigh-profile-canvas" class="rayleigh-profile-canvas" role="img" aria-label="Two point-source Rayleigh comparison" data-i18n-aria="canvasRayleigh"></canvas><p class="mini-caption" data-i18n="rayleighEquation">θᵣ ≈ 1,22 λ / D</p></div>
+        </div>
+      </div>
+      <p class="reference-footnote" data-i18n="approximationNote">Aproximación escalar de Fraunhofer con muestreo finito. No incluye aberraciones, polarización ni ruido del detector.</p>
     </section>
 
     <section class="theory-grid">

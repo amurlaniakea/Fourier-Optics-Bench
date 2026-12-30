@@ -5,7 +5,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-import { fft, createSlitAperture, fraunhoferIntensity, calculateTeachingMetrics, simulate, DEFAULT_CONFIG } from "../assets/js/optics.js";
+import { fft, fft2D, createSlitAperture, create2DAperture, fraunhoferIntensity, calculateTeachingMetrics, simulate, simulateFourier2D, besselJ1, airyIntensityNormalized, calculateRayleigh, DEFAULT_CONFIG } from "../assets/js/optics.js";
 import { TRANSLATIONS, translate } from "../assets/js/i18n.js";
 
 const ROOT = new URL("../", import.meta.url);
@@ -94,6 +94,99 @@ test("Fraunhofer and Fresnel simulation modes return finite normalized patterns"
   }
 });
 
+test("2D FFT forward and inverse transforms recover rectangular complex fields", () => {
+  const width = 8;
+  const height = 16;
+  const real = Float64Array.from({ length: width * height }, (_, index) => Math.sin(index * 0.17));
+  const imag = Float64Array.from({ length: width * height }, (_, index) => Math.cos(index * 0.11) * 0.2);
+  const spectrum = fft2D(real, imag, width, height);
+  const recovered = fft2D(spectrum.real, spectrum.imag, width, height, true);
+  for (let index = 0; index < real.length; index += 1) {
+    assert.ok(Math.abs(recovered.real[index] - real[index]) < 1e-10);
+    assert.ok(Math.abs(recovered.imag[index] - imag[index]) < 1e-10);
+  }
+});
+
+test("2D FFT rejects invalid dimensions and array lengths", () => {
+  assert.throws(() => fft2D(new Float64Array(64), new Float64Array(64), 6, 8), /powers of two/i);
+  assert.throws(() => fft2D(new Float64Array(32), new Float64Array(32), 8, 8), /width \* height/i);
+});
+
+test("2D aperture generator creates all supported centered geometries", () => {
+  const shapes = ["circle", "square", "rectangle", "hexagon"];
+  const apertures = shapes.map((shape) => create2DAperture({ samples: 64, shape }));
+  for (const aperture of apertures) {
+    assert.equal(aperture.real.length, 4096);
+    assert.equal(aperture.imag.length, 4096);
+    assert.ok(aperture.openPixels > 100 && aperture.openPixels < 4096);
+    assert.equal(aperture.real[32 * 64 + 32], 1);
+  }
+  assert.ok(apertures[0].openPixels < apertures[1].openPixels);
+  assert.throws(() => create2DAperture({ samples: 48, shape: "circle" }), /power of two/i);
+  assert.throws(() => create2DAperture({ samples: 64, shape: "triangle" }), /unsupported/i);
+});
+
+test("2D Fraunhofer simulation normalizes the spectrum and reconstructs an unfiltered aperture", () => {
+  const result = simulateFourier2D({ samples: 64, shape: "square", filter: "none" });
+  assert.equal(result.spectrumIntensity.length, 4096);
+  assert.equal(result.reconstructedIntensity.length, 4096);
+  assert.ok(Math.abs(Math.max(...result.spectrumIntensity) - 1) < 1e-12);
+  assert.ok(Math.abs(result.reconstructedIntensity[32 * 64 + 32] - 1) < 1e-10);
+  assert.ok(result.reconstructedIntensity[0] < 1e-12);
+});
+
+test("2D spatial filters modify the complex Fourier spectrum before reconstruction", () => {
+  const base = { samples: 64, shape: "rectangle", cutoff: 0.28 };
+  const original = simulateFourier2D({ ...base, filter: "none" });
+  for (const filter of ["lowpass", "highpass", "bandpass"]) {
+    const result = simulateFourier2D({ ...base, filter });
+    assert.ok(result.filterMask.some((value) => value === 0));
+    assert.ok(result.filterMask.some((value) => value === 1));
+    assert.ok(result.reconstructedIntensity.every((value) => Number.isFinite(value) && value >= 0 && value <= 1.000001));
+    assert.ok(result.reconstructedIntensity.some((value, index) => Math.abs(value - original.reconstructedIntensity[index]) > 1e-5));
+  }
+  assert.throws(() => simulateFourier2D({ samples: 64, filter: "not-a-filter" }), /unsupported/i);
+});
+
+test("Airy function has unit central intensity and its first zero at the tabulated Bessel root", () => {
+  const firstJ1Zero = 3.8317059702075125;
+  assert.ok(Math.abs(besselJ1(firstJ1Zero)) < 1e-12);
+  assert.equal(airyIntensityNormalized(0), 1);
+  assert.ok(airyIntensityNormalized(1) < 1e-25);
+  assert.ok(airyIntensityNormalized(0.5) > 0);
+  assert.ok(Math.abs(besselJ1(30) - (-0.11875106261648305)) < 1e-10);
+  assert.ok(Number.isFinite(airyIntensityNormalized(8)));
+  assert.throws(() => airyIntensityNormalized(-1), /non-negative/i);
+});
+
+test("Rayleigh limit uses wavelength and circular aperture diameter consistently", () => {
+  const exact = calculateRayleigh(532, 25, 5.354964393864617);
+  assert.ok(Math.abs(exact.angularResolutionArcsec - 5.354964393864617) < 1e-10);
+  assert.equal(exact.resolved, true);
+  assert.equal(calculateRayleigh(532, 25, 2).resolved, false);
+  assert.ok(calculateRayleigh(532, 50, 5).angularResolutionArcsec < exact.angularResolutionArcsec);
+  assert.throws(() => calculateRayleigh(0, 25, 5), /positive and finite/i);
+});
+
+test("new 2D and Rayleigh modules expose working controls, accessible canvases and SVG favicon", async () => {
+  const html = await readFile(new URL("index.html", ROOT), "utf8");
+  for (const id of ["fourier-2d", "aperture-shape", "spatial-filter", "filter-cutoff", "aperture-2d-canvas", "spectrum-2d-canvas", "reconstruction-2d-canvas", "rayleigh", "aperture-diameter", "source-separation", "airy-canvas", "rayleigh-profile-canvas"]) {
+    assert.ok(html.includes(`id="${id}"`), `HTML is missing ${id}`);
+  }
+  assert.match(html, /data-i18n-aria="canvasAiry"/);
+  assert.match(html, /data-i18n-aria="fourfDiagramAria"/);
+  assert.match(html, /assets\/favicon\.svg/);
+  assert.match(html, /favicon\.ico/);
+  const icon = await readFile(new URL("favicon.ico", ROOT));
+  assert.deepEqual([...icon.subarray(0, 4)], [0, 0, 1, 0]);
+  const app = await readFile(new URL("assets/js/app.js", ROOT), "utf8");
+  assert.match(app, /simulateFourier2D/);
+  assert.match(app, /calculateRayleigh/);
+  assert.match(app, /drawFourier2D/);
+  assert.match(app, /separationRatio \/ 2 \+ 1.25/);
+  assert.match(app, /shapeNote\.textContent/);
+});
+
 test("translation dictionaries provide the core interface in Spanish, French and English", () => {
   for (const language of ["es", "fr", "en"]) {
     assert.ok(TRANSLATIONS[language].benchTitle.length > 0);
@@ -109,6 +202,7 @@ test("translation dictionaries provide the core interface in Spanish, French and
 test("source files include SPDX and project attribution", async () => {
   const paths = [
     "index.html",
+    "assets/favicon.svg",
     "assets/css/styles.css",
     "assets/js/app.js",
     "assets/js/i18n.js",
@@ -165,6 +259,7 @@ test("readability pass increases compact labels and scientific plot text", async
 test("package metadata and Pages workflow use the zero-dependency deployment contract", async () => {
   const packageData = JSON.parse(await readFile(new URL("package.json", ROOT), "utf8"));
   assert.equal(packageData.license, "AGPL-3.0-or-later");
+  assert.equal(packageData.version, "0.3.0");
   assert.equal(packageData.author.email, "amurlaniakea@gmail.com");
   assert.equal(Object.hasOwn(packageData, "dependencies"), false);
   const workflow = await readFile(new URL(".github/workflows/pages.yml", ROOT), "utf8");
@@ -175,7 +270,7 @@ test("package metadata and Pages workflow use the zero-dependency deployment con
 
 test("README documents the three languages, license, author and no software DOI", async () => {
   const readme = await readFile(new URL("README.md", ROOT), "utf8");
-  for (const term of ["## Español", "## Français", "## English", "Pedro Sordo Martínez", "AGPL-3.0-or-later", "Software DOI:** not assigned"]) {
+  for (const term of ["## Español", "## Français", "## English", "Pedro Sordo Martínez", "AGPL-3.0-or-later", "Software DOI:** not assigned", "Aperturas 2D", "Disque d’Airy", "2D apertures"]) {
     assert.ok(readme.includes(term), `README is missing: ${term}`);
   }
 });

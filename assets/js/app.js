@@ -2,7 +2,7 @@
  * Copyright (C) 2026 Pedro Sordo Martínez <amurlaniakea@gmail.com>
  */
 
-import { DEFAULT_CONFIG, calculateTeachingMetrics, simulate } from "./optics.js";
+import { DEFAULT_CONFIG, calculateTeachingMetrics, simulate, simulateFourier2D, airyIntensityNormalized, calculateRayleigh } from "./optics.js";
 import { TRANSLATIONS, translate } from "./i18n.js";
 
 const state = {
@@ -24,6 +24,25 @@ const controls = {
   reset: element("reset-button"),
   warning: element("parameter-warning"),
   modelNote: element("model-note")
+};
+
+const fourierControls = {
+  shape: element("aperture-shape"),
+  filter: element("spatial-filter"),
+  cutoff: element("filter-cutoff"),
+  cutoffValue: element("filter-cutoff-value"),
+  note: element("filter-note"),
+  shapeNote: element("aperture-shape-note")
+};
+
+const rayleighControls = {
+  diameter: element("aperture-diameter"),
+  diameterValue: element("aperture-diameter-value"),
+  separation: element("source-separation"),
+  separationValue: element("source-separation-value"),
+  limitValue: element("rayleigh-limit-value"),
+  ratioValue: element("rayleigh-ratio-value"),
+  status: element("rayleigh-status")
 };
 
 function currentText(key) {
@@ -233,6 +252,135 @@ function drawAperture(canvas, aperture) {
   ctx.fillText("x", width - 15, 13);
 }
 
+function drawScalarMap(canvas, data, size, mode = "intensity") {
+  const { context: ctx } = canvasContext(canvas);
+  const image = ctx.createImageData(canvas.width, canvas.height);
+  const background = [13, 23, 39];
+  for (let py = 0; py < image.height; py += 1) {
+    const sourceY = Math.min(size - 1, Math.floor(py / image.height * size));
+    for (let px = 0; px < image.width; px += 1) {
+      const sourceX = Math.min(size - 1, Math.floor(px / image.width * size));
+      const value = data[sourceY * size + sourceX] ?? 0;
+      let color;
+      if (mode === "aperture") {
+        color = value > 0.5 ? [94, 234, 212] : background;
+      } else {
+        const mapped = mode === "spectrum"
+          ? Math.log1p(value * 12000) / Math.log1p(12000)
+          : Math.pow(Math.max(0, value), 0.34);
+        color = screenColor(Math.max(0, Math.min(1, mapped)));
+      }
+      const offset = (py * image.width + px) * 4;
+      image.data[offset] = color[0];
+      image.data[offset + 1] = color[1];
+      image.data[offset + 2] = color[2];
+      image.data[offset + 3] = 255;
+    }
+  }
+  ctx.putImageData(image, 0, 0);
+}
+
+function drawFourierSpectrum(canvas, data, size, filter, cutoff) {
+  drawScalarMap(canvas, data, size, "spectrum");
+  const { context: ctx, width, height } = canvasContext(canvas);
+  const centerX = width / 2;
+  const centerY = height / 2;
+  const scale = Math.min(width, height) / 2;
+  ctx.strokeStyle = "rgba(255,255,255,.82)";
+  ctx.lineWidth = 1.2;
+  ctx.setLineDash([5, 4]);
+  if (filter === "lowpass" || filter === "highpass") {
+    ctx.beginPath();
+    ctx.arc(centerX, centerY, cutoff * scale, 0, Math.PI * 2);
+    ctx.stroke();
+  } else if (filter === "bandpass") {
+    for (const radius of [cutoff * 0.45, cutoff]) {
+      ctx.beginPath();
+      ctx.arc(centerX, centerY, radius * scale, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+  }
+  ctx.setLineDash([]);
+}
+
+function drawFourier2D() {
+  const cutoff = Number(fourierControls.cutoff.value);
+  const result = simulateFourier2D({
+    samples: 256,
+    shape: fourierControls.shape.value,
+    filter: fourierControls.filter.value,
+    cutoff
+  });
+  fourierControls.cutoffValue.textContent = `${cutoff.toFixed(2)} · Nyquist`;
+  fourierControls.shapeNote.textContent = currentText(`shape${fourierControls.shape.value[0].toUpperCase()}${fourierControls.shape.value.slice(1)}Note`);
+  const notes = {
+    none: "filterNoneNote",
+    lowpass: "filterLowNote",
+    highpass: "filterHighNote",
+    bandpass: "filterBandNote"
+  };
+  fourierControls.note.textContent = currentText(notes[result.filter]);
+  drawScalarMap(element("aperture-2d-canvas"), result.aperture.real, result.width, "aperture");
+  drawFourierSpectrum(element("spectrum-2d-canvas"), result.spectrumIntensity, result.width, result.filter, result.cutoff);
+  drawScalarMap(element("reconstruction-2d-canvas"), result.reconstructedIntensity, result.width, "intensity");
+}
+
+let airyPatternCache;
+
+function drawAiryPattern(canvas) {
+  const size = 192;
+  if (!airyPatternCache) {
+    airyPatternCache = new Float64Array(size * size);
+    for (let y = 0; y < size; y += 1) {
+      const ny = ((y + 0.5) / size - 0.5) * 7.2;
+      for (let x = 0; x < size; x += 1) {
+        const nx = ((x + 0.5) / size - 0.5) * 7.2;
+        airyPatternCache[y * size + x] = airyIntensityNormalized(Math.hypot(nx, ny));
+      }
+    }
+  }
+  drawScalarMap(canvas, airyPatternCache, size, "intensity");
+}
+
+function drawRayleighProfile(canvas, separationRatio) {
+  const count = 501;
+  const extent = Math.max(3.5, separationRatio / 2 + 1.25);
+  const x = new Float64Array(count);
+  const y = new Float64Array(count);
+  for (let index = 0; index < count; index += 1) {
+    const position = -extent + 2 * extent * index / (count - 1);
+    x[index] = position;
+    y[index] = airyIntensityNormalized(Math.abs(position - separationRatio / 2))
+      + airyIntensityNormalized(Math.abs(position + separationRatio / 2));
+  }
+  const peak = Math.max(...y);
+  for (let index = 0; index < count; index += 1) y[index] /= Math.max(peak, 1);
+  drawLine(canvas, x, y, {
+    xMin: -extent,
+    xMax: extent,
+    yMin: 0,
+    yMax: 1,
+    xLabel: currentText("rayleighProfileAxis"),
+    yLabel: currentText("axisIntensity"),
+    xDecimals: 1
+  });
+}
+
+function drawRayleigh() {
+  const diameter = Number(rayleighControls.diameter.value);
+  const separation = Number(rayleighControls.separation.value);
+  const metrics = calculateRayleigh(state.wavelengthNm, diameter, separation);
+  rayleighControls.diameterValue.textContent = `${diameter} mm`;
+  rayleighControls.separationValue.textContent = `${separation.toFixed(1)}″`;
+  rayleighControls.limitValue.textContent = `${metrics.angularResolutionArcsec.toFixed(2)}″`;
+  rayleighControls.ratioValue.textContent = `${metrics.ratio.toFixed(2)} × ${currentText("rayleighLimit").toLowerCase()}`;
+  rayleighControls.status.textContent = currentText(metrics.resolved ? "rayleighResolved" : "rayleighUnresolved");
+  rayleighControls.status.classList.toggle("is-resolved", metrics.resolved);
+  rayleighControls.status.classList.toggle("is-unresolved", !metrics.resolved);
+  drawAiryPattern(element("airy-canvas"));
+  drawRayleighProfile(element("rayleigh-profile-canvas"), metrics.ratio);
+}
+
 function drawAll() {
   readControls();
   updateValues();
@@ -316,6 +464,8 @@ function setLanguage(language) {
   state.lang = Object.hasOwn(TRANSLATIONS, language) ? language : "es";
   applyTranslations();
   drawAll();
+  drawFourier2D();
+  drawRayleigh();
 }
 
 function setTheme(theme) {
@@ -323,11 +473,21 @@ function setTheme(theme) {
   document.documentElement.dataset.theme = state.theme;
   applyTranslations();
   drawAll();
+  drawFourier2D();
+  drawRayleigh();
 }
 
 [controls.wavelength, controls.slitWidth, controls.slitPeriod, controls.slitCount, controls.distance, controls.mode]
   .forEach((control) => control.addEventListener("input", drawAll));
 controls.language.addEventListener("change", (event) => setLanguage(event.target.value));
+controls.wavelength.addEventListener("input", drawRayleigh);
+[fourierControls.shape, fourierControls.filter, fourierControls.cutoff].forEach((control) => {
+  control.addEventListener("input", drawFourier2D);
+  control.addEventListener("change", drawFourier2D);
+});
+[rayleighControls.diameter, rayleighControls.separation].forEach((control) => {
+  control.addEventListener("input", drawRayleigh);
+});
 controls.theme.addEventListener("click", () => setTheme(state.theme === "dark" ? "light" : "dark"));
 controls.reset.addEventListener("click", reset);
 document.querySelectorAll("[data-preset]").forEach((button) => {
@@ -336,7 +496,9 @@ document.querySelectorAll("[data-preset]").forEach((button) => {
 document.querySelectorAll("[data-lesson]").forEach((button) => {
   button.addEventListener("click", () => setLesson(button.dataset.lesson));
 });
-window.addEventListener("resize", () => window.requestAnimationFrame(drawAll));
+window.addEventListener("resize", () => window.requestAnimationFrame(() => { drawAll(); drawFourier2D(); drawRayleigh(); }));
 
 applyTranslations();
 drawAll();
+drawFourier2D();
+drawRayleigh();
