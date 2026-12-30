@@ -9,6 +9,7 @@ authors:
     email: "amurlaniakea@gmail.com"
 version: "0.5.0"
 date-released: "2026-12-30"
+doi: "10.5281/zenodo.25799520"
 license: "AGPL-3.0-or-later"
 url: "https://github.com/amurlaniakea/Fourier-Optics-Bench"
 abstract: >-

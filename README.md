@@ -3,6 +3,9 @@
 
 # Fourier-Optics-Bench
 
+[![Version DOI v0.5.0](https://zenodo.org/badge/DOI/10.5281/zenodo.25799520.svg)](https://doi.org/10.5281/zenodo.25799520)
+[![Concept DOI — all versions](https://zenodo.org/badge/DOI/10.5281/zenodo.25799519.svg)](https://doi.org/10.5281/zenodo.25799519)
+
 **Interactive optics teaching laboratory** · Diffraction · Interference · Fourier optics · Interferometry · Polarization · Digital holography · Spectroscopy · Gaussian beams
 
 [Open the live GitHub Pages site](https://amurlaniakea.github.io/Fourier-Optics-Bench/) · [Source code](https://github.com/amurlaniakea/Fourier-Optics-Bench) · [Scientific references](docs/scientific-references.md)
@@ -101,11 +104,15 @@ La interfaz incluye español, francés e inglés con selector visible. El tema o
 - HTML5, CSS3 y JavaScript vanilla; cero dependencias de ejecución.
 - Pruebas con `node --test tests/*.test.js`.
 - Despliegue automático mediante GitHub Actions y GitHub Pages (`.github/workflows/pages.yml`).
-- No se configura Zenodo ni se declara un DOI para este prototipo docente. Los DOI de las fuentes científicas están documentados en [docs/scientific-references.md](docs/scientific-references.md).
+- El DOI de la versión publicada está registrado en `CITATION.cff`; los DOI de las fuentes científicas están documentados en [docs/scientific-references.md](docs/scientific-references.md).
 
 ### Matemáticas en GitHub
 
 GitHub representa las fórmulas Markdown mediante MathJax. Este README utiliza `$...$` para expresiones en línea y bloques cercados con `math` para ecuaciones destacadas. Se dejan líneas en blanco alrededor de cada bloque y se evita la sintaxis alternativa con delimitadores de barras invertidas, que algunos visores Markdown no procesan de forma uniforme. Consulta la [documentación oficial de GitHub sobre expresiones matemáticas](https://docs.github.com/en/get-started/writing-on-github/working-with-advanced-formatting/writing-mathematical-expressions).
+
+### Citar el software y DOI de Zenodo
+
+La versión **v0.5.0** está archivada en Zenodo. Para citar exactamente esta entrega y reproducir sus resultados, utiliza el DOI de versión: [10.5281/zenodo.25799520](https://doi.org/10.5281/zenodo.25799520). Para citar el proyecto sin fijar una versión concreta, utiliza el DOI conceptual [10.5281/zenodo.25799519](https://doi.org/10.5281/zenodo.25799519), que representa todas las versiones y resuelve siempre a la última. El DOI versionado también está registrado en `CITATION.cff`.
 
 ### Autoría y licencia
 
@@ -198,11 +205,15 @@ L’interface est disponible en espagnol, français et anglais. Le thème sombre
 - HTML5, CSS3 et JavaScript vanilla, sans dépendance d’exécution.
 - Tests avec `node --test tests/*.test.js`.
 - Déploiement automatique par GitHub Actions et GitHub Pages.
-- Aucun dépôt Zenodo ni DOI logiciel n’est déclaré pour ce prototype. Les DOI scientifiques sont répertoriés dans [docs/scientific-references.md](docs/scientific-references.md).
+- Le DOI de la version publiée est enregistré dans `CITATION.cff` ; les DOI des sources scientifiques sont répertoriés dans [docs/scientific-references.md](docs/scientific-references.md).
 
 ### Rendu des mathématiques sur GitHub
 
 GitHub utilise MathJax dans Markdown. Ce README utilise `$...$` pour les expressions en ligne et des blocs de code `math` pour les équations isolées. Des lignes vides entourent chaque bloc. La syntaxe alternative à délimiteurs avec barres obliques inverses est évitée pour une meilleure compatibilité entre lecteurs Markdown. Voir la [documentation officielle GitHub](https://docs.github.com/en/get-started/writing-on-github/working-with-advanced-formatting/writing-mathematical-expressions).
+
+### Citation du logiciel et DOI Zenodo
+
+La version **v0.5.0** est archivée dans Zenodo. Pour citer précisément cette version et assurer la reproductibilité, utilisez le DOI de version : [10.5281/zenodo.25799520](https://doi.org/10.5281/zenodo.25799520). Pour citer le projet sans fixer une version particulière, utilisez le DOI conceptuel [10.5281/zenodo.25799519](https://doi.org/10.5281/zenodo.25799519), qui représente toutes les versions et renvoie toujours à la plus récente. Le DOI de version est également enregistré dans `CITATION.cff`.
 
 ### Auteur et licence
 
@@ -295,11 +306,15 @@ The interface is available in Spanish, French and English. Dark mode is enabled 
 - HTML5, CSS3, and vanilla JavaScript; no runtime dependencies.
 - Tests run with `node --test tests/*.test.js`.
 - Automatic deployment through GitHub Actions and GitHub Pages.
-- No Zenodo integration or software DOI is configured for this teaching prototype. Scientific DOIs are listed in [docs/scientific-references.md](docs/scientific-references.md).
+- The published version DOI is recorded in `CITATION.cff`; scientific-source DOIs are listed in [docs/scientific-references.md](docs/scientific-references.md).
 
 ### Mathematical rendering on GitHub
 
 GitHub renders Markdown mathematics with MathJax. This README uses `$...$` for inline expressions and fenced `math` blocks for display equations. Blank lines surround every display block. Alternative backslash-delimited syntax is avoided for more consistent behavior across Markdown viewers. See the [official GitHub documentation](https://docs.github.com/en/get-started/writing-on-github/working-with-advanced-formatting/writing-mathematical-expressions).
+
+### Cite the software and Zenodo DOIs
+
+Version **v0.5.0** is archived in Zenodo. To cite this exact release and support reproducibility, use its version-specific DOI: [10.5281/zenodo.25799520](https://doi.org/10.5281/zenodo.25799520). To cite the project without selecting a particular release, use the concept DOI [10.5281/zenodo.25799519](https://doi.org/10.5281/zenodo.25799519), which represents all versions and always resolves to the latest one. The version-specific DOI is also recorded in `CITATION.cff`.
 
 ### Author and license
 
@@ -315,5 +330,6 @@ Copyright © 2026 Pedro Sordo Martínez. This project is distributed under the t
 - **GitHub Pages:** <https://amurlaniakea.github.io/Fourier-Optics-Bench/>
 - **Author:** Pedro Sordo Martínez · `amurlaniakea@gmail.com`
 - **License:** AGPL-3.0-or-later
-- **Software DOI:** not assigned
-- **Current planned release:** v0.5.0
+- **Current release:** v0.5.0
+- **Version DOI (v0.5.0):** <https://doi.org/10.5281/zenodo.25799520>
+- **Concept DOI (all versions; resolves to latest):** <https://doi.org/10.5281/zenodo.25799519>
