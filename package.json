@@ -1,0 +1,18 @@
+{
+  "name": "fourier-optics-bench",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Zero-dependency virtual Fourier optics teaching laboratory",
+  "author": {
+    "name": "Pedro Sordo Martínez",
+    "email": "amurlaniakea@gmail.com"
+  },
+  "license": "AGPL-3.0-or-later",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "node --test tests/*.test.js"
+  }
+}

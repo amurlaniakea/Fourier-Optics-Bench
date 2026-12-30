@@ -1,0 +1,146 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later
+     Copyright (C) 2026 Pedro Sordo Martínez <amurlaniakea@gmail.com>
+-->
+<html lang="es" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Banco óptico virtual para explorar difracción, interferencia y transformadas de Fourier ópticas.">
+  <meta name="author" content="Pedro Sordo Martínez">
+  <meta name="license" content="AGPL-3.0-or-later">
+  <meta name="theme-color" content="#07111e">
+  <title>Fourier Optics Bench — Laboratorio virtual de difracción</title>
+  <link rel="stylesheet" href="./assets/css/styles.css">
+  <script type="module" src="./assets/js/app.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#top" aria-label="Fourier Optics Bench">
+      <span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span>
+      <span class="brand-copy"><strong>FOURIER<span>/</span>OPTICS</strong><small data-i18n="brandSubtitle">LABORATORIO VIRTUAL DE ÓPTICA</small></span>
+    </a>
+    <nav class="topnav" aria-label="Main navigation" data-i18n-aria="navLabel">
+      <a href="#fundamentos" data-i18n="navTheory">Fundamentos</a>
+      <a href="https://github.com/amurlaniakea/Fourier-Optics-Bench" target="_blank" rel="noopener noreferrer" data-i18n="navRepository">Código fuente</a>
+    </nav>
+    <div class="top-actions">
+      <label class="sr-only" for="language-select" data-i18n="language">Idioma</label>
+      <select id="language-select" class="language-select" aria-label="Language selector" data-i18n-aria="languageAria">
+        <option value="es">ES</option>
+        <option value="fr">FR</option>
+        <option value="en">EN</option>
+      </select>
+      <button id="theme-toggle" class="icon-button" type="button" data-i18n="themeLight">Modo claro</button>
+    </div>
+  </header>
+
+  <main id="top" class="page-shell">
+    <section class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow"><span class="pulse-dot"></span><span data-i18n="heroEyebrow">FÍSICA · ÓPTICA ONDULATORIA · EXPERIMENTACIÓN</span></p>
+        <h1 data-i18n="heroTitle">La luz también dibuja ondas.</h1>
+        <p class="hero-description" data-i18n="heroText">Construye rendijas, ajusta una red de difracción y observa cómo la estructura espacial de la luz se transforma en un patrón de intensidad.</p>
+        <p class="hero-tag"><span class="tag-icon">◉</span><span data-i18n="heroTag">SIMULACIÓN EN TIEMPO REAL · SIN DEPENDENCIAS</span></p>
+      </div>
+      <div class="hero-visual" aria-hidden="true">
+        <div class="hero-orbit orbit-a"></div><div class="hero-orbit orbit-b"></div>
+        <div class="hero-beam beam-one"></div><div class="hero-beam beam-two"></div><div class="hero-beam beam-three"></div>
+        <div class="hero-prism"><span></span></div>
+        <div class="hero-spectrum"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      </div>
+    </section>
+
+    <section class="lab-heading">
+      <div><p class="section-kicker" data-i18n="sectionExperiment">01 / EXPERIMENT</p><h2 data-i18n="benchTitle">Banco óptico</h2><p data-i18n="benchDescription">Modifica un parámetro y observa la respuesta del campo óptico.</p></div>
+      <div class="live-state"><span class="pulse-dot"></span> <span data-i18n="statusLive">LIVE</span></div>
+    </section>
+
+    <section class="lab-layout" aria-label="Interactive optical bench" data-i18n-aria="labAria">
+      <aside class="panel controls-panel">
+        <div class="panel-heading"><div><p class="panel-index" data-i18n="panelSetup">01 — SETUP</p><h3 data-i18n="parameters">Parámetros experimentales</h3></div><span class="panel-glyph">⌘</span></div>
+
+        <div class="control-group">
+          <div class="control-label"><label for="wavelength" data-i18n="wavelength">Longitud de onda</label><output id="wavelength-value" for="wavelength">532 nm</output></div>
+          <input id="wavelength" type="range" min="380" max="700" step="1" value="532">
+          <div class="range-hints"><span>380 nm</span><span>700 nm</span></div>
+        </div>
+        <div class="control-group">
+          <div class="control-label"><label for="slit-width" data-i18n="slitWidth">Anchura de rendija</label><output id="slit-width-value" for="slit-width">30 µm</output></div>
+          <input id="slit-width" type="range" min="5" max="80" step="1" value="30">
+          <div class="range-hints"><span>5 µm</span><span>80 µm</span></div>
+        </div>
+        <div class="control-group">
+          <div class="control-label"><label for="slit-period" data-i18n="slitPeriod">Periodo / separación</label><output id="slit-period-value" for="slit-period">100 µm</output></div>
+          <input id="slit-period" type="range" min="20" max="250" step="1" value="100">
+          <div class="range-hints"><span>20 µm</span><span>250 µm</span></div>
+        </div>
+        <div class="control-group">
+          <div class="control-label"><label for="slit-count" data-i18n="slitCount">Número de rendijas</label><output id="slit-count-value" for="slit-count">2 rendijas</output></div>
+          <input id="slit-count" type="range" min="1" max="12" step="1" value="2">
+          <div class="range-hints"><span>1</span><span>12</span></div>
+        </div>
+        <div class="control-group">
+          <div class="control-label"><label for="distance" data-i18n="distance">Distancia de propagación</label><output id="distance-value" for="distance">1.00 m</output></div>
+          <input id="distance" type="range" min="0.2" max="3" step="0.05" value="1">
+          <div class="range-hints"><span>0.20 m</span><span>3.00 m</span></div>
+        </div>
+        <p id="parameter-warning" class="inline-warning" role="status" hidden></p>
+
+        <div class="control-group mode-group">
+          <span class="control-label-text" data-i18n="propagation">Modelo de propagación</span>
+          <select id="propagation-mode" class="mode-select">
+            <option value="fraunhofer" data-i18n="farField">Fraunhofer · campo lejano</option>
+            <option value="fresnel" data-i18n="nearField">Fresnel · campo próximo</option>
+          </select>
+        </div>
+
+        <div class="preset-area"><p class="preset-label" data-i18n="presetHint">Prueba los ajustes rápidos</p>
+          <div class="preset-grid">
+            <button type="button" class="preset-button" data-preset="single"><span>Ⅰ</span><span data-i18n="presetSingle">Rendija simple</span></button>
+            <button type="button" class="preset-button" data-preset="double"><span>Ⅱ</span><span data-i18n="presetDouble">Doble rendija</span></button>
+            <button type="button" class="preset-button preset-wide" data-preset="grating"><span>Ⅲ</span><span data-i18n="presetGrating">Red de difracción</span></button>
+          </div>
+        </div>
+        <button id="reset-button" type="button" class="reset-button"><span>↺</span><span data-i18n="reset">Restablecer</span></button>
+      </aside>
+
+      <div class="results-column">
+        <section class="panel screen-panel">
+          <div class="panel-heading result-heading"><div><p class="panel-index" data-i18n="panelDetector">02 — DETECTOR</p><h3 data-i18n="outputTitle">Pantalla de observación</h3><p class="panel-subtitle" data-i18n="outputDescription">Distribución relativa de intensidad sobre el eje transversal.</p></div><span class="detector-status"><i></i> <span data-i18n="opticalField">OPTICAL FIELD</span></span></div>
+          <div class="screen-label"><span data-i18n="screenLabel">PATRÓN SOBRE LA PANTALLA</span><span>I / I₀</span></div>
+          <canvas id="screen-canvas" class="screen-canvas" role="img" aria-label="Calculated optical diffraction pattern" data-i18n-aria="patternAria"></canvas>
+          <div class="legend-row"><span><i class="legend-swatch"></i><span data-i18n="normalized">Intensidad normalizada</span></span><span id="model-name">FFT de la apertura · aproximación de Fraunhofer</span></div>
+          <div class="chart-heading"><h4 data-i18n="plotTitle">Perfil de irradiancia</h4><span>0 — 1.0</span></div>
+          <canvas id="plot-canvas" class="plot-canvas" role="img" aria-label="Normalized intensity profile" data-i18n-aria="profileAria"></canvas>
+          <p id="model-note" class="model-note">Campo lejano: la amplitud difractada es proporcional a la transformada de Fourier de la apertura.</p>
+        </section>
+
+        <div class="diagnostic-grid">
+          <section class="panel diagnostic-panel"><div class="diagnostic-heading"><div><p class="panel-index" data-i18n="panelObject">03 — APERTURE</p><h3 data-i18n="apertureTitle">Máscara de apertura</h3></div><span class="mini-number">τ(x)</span></div><canvas id="aperture-canvas" class="mini-canvas" role="img" aria-label="Binary aperture mask" data-i18n-aria="apertureAria"></canvas><p class="mini-caption" data-i18n="apertureCanvas">Apertura binaria, transmisión 0–1</p></section>
+          <section class="panel diagnostic-panel"><div class="diagnostic-heading"><div><p class="panel-index" data-i18n="panelSpectrum">04 — SPECTRUM</p><h3 data-i18n="fourierTitle">Plano de Fourier · espectro</h3></div><span class="mini-number">ℱ{τ}</span></div><canvas id="fourier-canvas" class="mini-canvas" role="img" aria-label="Aperture Fourier spectrum" data-i18n-aria="spectrumAria"></canvas><p class="mini-caption" data-i18n="spectrumCanvas">Módulo al cuadrado de la transformada de la apertura</p></section>
+        </div>
+      </div>
+    </section>
+
+    <section id="fundamentos" class="learning-section">
+      <div class="section-heading"><div><p class="section-kicker" data-i18n="sectionLearn">05 / LEARN</p><h2 data-i18n="conceptsTitle">Qué estás observando</h2></div><span class="section-number">01—03</span></div>
+      <div class="concept-grid">
+        <article class="concept-card"><span class="concept-icon">◫</span><h3 data-i18n="conceptOneTitle">1 · La apertura</h3><p data-i18n="conceptOneText">La máscara define dónde pasa la onda. Una rendija estrecha contiene un espectro angular amplio; una apertura mayor concentra la energía alrededor del eje.</p></article>
+        <article class="concept-card"><span class="concept-icon">∿</span><h3 data-i18n="conceptTwoTitle">2 · La interferencia</h3><p data-i18n="conceptTwoText">Cada rendija aporta una onda coherente. Sus fases se suman y producen máximos y mínimos; al aumentar el número de rendijas, los máximos principales se estrechan.</p></article>
+        <article class="concept-card"><span class="concept-icon">ℱ</span><h3 data-i18n="conceptThreeTitle">3 · La transformada</h3><p data-i18n="conceptThreeText">En el régimen de Fraunhofer, el campo lejano reproduce —salvo factores de escala y fase— la transformada de Fourier de la función de apertura.</p></article>
+      </div>
+    </section>
+
+    <section class="theory-grid">
+      <article class="panel theory-panel"><p class="panel-index" data-i18n="panelEquations">06 — EQUATIONS</p><h2 data-i18n="formulaTitle">Modelo físico</h2><p data-i18n="formulaText">Para N rendijas idénticas de anchura a y periodo d, la intensidad relativa de Fraunhofer es:</p><div class="equation-block"><p>I(θ) = sinc²(α) · [sin(Nβ) / (N sin β)]²</p><p>α = π a sin(θ) / λ &nbsp; · &nbsp; β = π d sin(θ) / λ</p></div><p class="formula-footnote">sinc(α) = sin(α) / α &nbsp; · &nbsp; I(0) = 1</p></article>
+      <article class="panel theory-panel limitations-panel"><p class="panel-index" data-i18n="panelScope">07 — SCIENTIFIC SCOPE</p><h2 data-i18n="limitationsTitle">Alcance y límites del modelo</h2><p data-i18n="limitationsText">Óptica escalar, iluminación monocromática y coherente, rendijas ideales y aproximación paraxial en Fresnel. No se modelan polarización, aberraciones, reflectividad, ancho espectral ni acoplamiento vectorial. La resolución está limitada por el muestreo numérico.</p><div class="reference-callout"><span class="reference-mark">DOI</span><p><strong data-i18n="referencesTitle">Bibliografía científica</strong><br><span data-i18n="referencesText">Las ecuaciones y aproximaciones se documentan con bibliografía de óptica física y Fourier óptica; las referencias con DOI se enlazan en la documentación.</span></p><a href="./docs/scientific-references.md">↗</a></div></article>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-main"><div class="footer-brand"><span class="footer-logo">F/O</span><div><strong>FOURIER OPTICS BENCH</strong><small data-i18n="footerLicense">Código abierto · AGPL-3.0-or-later</small></div></div><p class="footer-motto" data-i18n="footerMotto">«Tecnósfera al servicio de la Biósfera.» — «La Paz Es El Camino.»</p></div>
+    <div class="footer-bottom"><span data-i18n="footerBy">Creado por Pedro Sordo Martínez</span><span class="signature"><a href="https://dev.to/magopredator" target="_blank" rel="noopener noreferrer"><strong>MagoPredator</strong></a> <b>SPAIN</b></span><a href="https://github.com/amurlaniakea/Fourier-Optics-Bench" target="_blank" rel="noopener noreferrer">GitHub ↗</a></div>
+  </footer>
+</body>
+</html>

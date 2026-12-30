@@ -1,0 +1,16 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (C) 2026 Pedro Sordo Martínez <amurlaniakea@gmail.com>
+cff-version: 1.2.0
+message: "If you use this software in teaching or research, please cite it as below."
+title: "Fourier-Optics-Bench"
+authors:
+  - family-names: "Sordo Martínez"
+    given-names: "Pedro"
+    email: "amurlaniakea@gmail.com"
+version: "0.1.0"
+date-released: "2026-12-30"
+license: "AGPL-3.0-or-later"
+url: "https://github.com/amurlaniakea/Fourier-Optics-Bench"
+abstract: >-
+  A zero-dependency virtual optical bench for teaching diffraction,
+  interference, Fraunhofer diffraction and paraxial Fresnel propagation.
